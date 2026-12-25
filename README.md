@@ -1,0 +1,130 @@
+# Kanemori
+
+Kanemori is a personal finance app for people who budget from one payday to the next. It shows how much is left to spend after bills and savings.
+
+Kanemori stores records in the browser. Once the production app has loaded, it can run offline. It tracks whole Japanese yen (JPY). The interface is currently in Indonesian.
+
+![Kanemori dashboard showing a sample pay period, account balances, upcoming bills, and spending by category](docs/desktop.png)
+
+## What it tracks
+
+- **Accounts** — Keep bank accounts, cash, digital wallets, savings, and credit cards in one ledger.
+- **Bills** — Schedule recurring payments, review due dates on a calendar, and mark payments as complete.
+- **Transfers** — Move money between accounts and record the transfer fee separately.
+- **Budgets** — Set money aside for a category and link purchases to that allocation.
+- **Savings** — Reserve the positive balance left in a selected account after its planned payments.
+- **Forecasts** — Review spending by category and projected balances over six pay periods.
+
+## Run locally
+
+Use Node.js 24 and npm. From the repository root, run
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite. The app starts with a separate sample ledger containing fictional transactions. No account, API key, or database service is required.
+
+To try offline mode, build and serve the production app.
+
+```sh
+npm run build
+npm start
+```
+
+Open [http://127.0.0.1:4173](http://127.0.0.1:4173). A release archive that already includes `dist/` can run directly with `npm start` or `Mulai-Windows.cmd` on Windows.
+
+> **Keep the same browser profile and site address for everyday use.** Development, local production, and hosted URLs use separate browser storage. Export a backup before switching between them.
+
+## Using Kanemori
+
+<img src="docs/phone.png" alt="Mobile dashboard with the transaction shortcut in the bottom navigation" width="270" align="right">
+
+1. Open **Data contoh** (sample data) and select **Buka data pribadi** (personal ledger).
+2. Under **Rekening saya → Kelola** (manage accounts), add each account with its balance immediately before the first recorded transaction.
+3. Set **Tanggal gajian** (payday) in settings. The default is the 25th, so a typical period runs from December 25 to January 24.
+4. Select **Catat transaksi**, or tap **+** on mobile. Choose **Masuk** for income, **Keluar** for expenses, **Transfer** to move funds, or **Alokasi** to reserve a budget.
+5. Set upcoming bills to **Rencana** (planned). Once paid, open the existing entry, choose **Tandai selesai hari ini**, confirm the account and date, and save. Kanemori records payments manually.
+6. Open **Rincian saldo** for a breakdown of available funds or **Laporan** for spending and forecasts.
+
+<br clear="right">
+
+### How available funds work
+
+**Dana bebas** is a forecast through the end of the selected pay period. It starts with recorded balances, adds expected income, then subtracts outstanding payments, fees, unspent allocations, and reserved savings. Overdue plans stay in the calculation until settled or removed. Check the actual account balance before spending expected income.
+
+| Example | Effect |
+| --- | --- |
+| Transfer ¥10,000 with a ¥110 fee | The source account falls by ¥10,110 and the destination gains ¥10,000. Household spending increases by ¥110. |
+| Spend ¥3,000 from a ¥20,000 grocery allocation | Select the allocation under **Gunakan alokasi**. The remaining budget is ¥17,000 and the purchase is counted once. |
+| Reserve the remainder of an account with ¥80,000 and a ¥65,000 rent bill | Assign rent to that account and enable **Simpan sisa sebagai tabungan pribadi**. Kanemori reserves ¥15,000 without creating a withdrawal. |
+
+Unused allocations carry forward. To release leftover funds, reduce the allocation to the amount already used. When recording credit card purchases individually, record the card repayment as a transfer to the card account.
+
+## Backups and privacy
+
+Kanemori stores both ledgers in IndexedDB. Local records are unencrypted. Clearing site data or losing access to the browser profile can erase them. Keep regular backups outside the browser.
+
+- **JSON** preserves the ledger for backup and restore. Enter a passphrase of at least 12 characters before exporting to encrypt the file. A blank passphrase produces plain JSON.
+- **Excel** exports unencrypted account and transaction tables. Import accepts Kanemori workbooks and the original Kalender Keuangan v2 layout with the **Transaksi** and **Saldo** sheets.
+- **Restore** from **Pengaturan dan data → Impor**. Review the account and transaction counts before confirming. Import replaces the entire personal ledger on that device. Disconnect Drive first and back up the current ledger.
+
+Keep financial records, backup files, passphrases, and credentials out of the repository and the `public/` and `dist/` directories. Use a dedicated, trusted origin for the app. Publishing the static app makes the interface accessible to visitors. Each browser maintains its own ledger.
+
+## Deploy with Cloudflare Pages
+
+Kanemori builds to static assets. Cloudflare Pages can build from a GitHub repository without a separate application server.
+
+1. Push the source to GitHub with `package.json` and `package-lock.json` at the repository root.
+2. In [Cloudflare](https://dash.cloudflare.com/), open **Workers & Pages → Create application**. Continue to **Pages**, select **Import an existing Git repository**, and connect GitHub.
+3. Select the repository, choose **Begin setup**, and apply the settings below.
+
+| Setting | Value |
+| --- | --- |
+| Production branch | `main` |
+| Framework preset | None |
+| Root directory | Leave blank for the repository root |
+| Build command | `npm run build` |
+| Build output directory | `dist` |
+| Node.js | 24 via `.node-version` or `NODE_VERSION=24` |
+
+Choose **Save and Deploy**. Open the production URL on desktop and mobile. Future pushes to the production branch trigger a new build.
+
+For mobile installation, open the HTTPS site in a supported browser and choose **Install app** or **Add to Home Screen**. Launch the installed app online once before using it offline. Close old tabs and reopen the app after an update.
+
+The included [GitHub Pages workflow](.github/workflows/pages.yml) is an optional, manually triggered deployment target. Cloudflare Pages works independently. See [Cloudflare Git integration](https://developers.cloudflare.com/pages/get-started/git-integration/) and [build environment configuration](https://developers.cloudflare.com/pages/configuration/build-image/).
+
+## Optional Google Drive sync
+
+Opening the same URL on two devices does not synchronize their ledgers. For occasional transfers, export encrypted JSON and restore it on the other device. For ongoing sync, Kanemori can store encrypted snapshots in the Google Drive application data folder.
+
+<details>
+<summary>Configure Drive and connect a second device</summary>
+
+1. Enable the Google Drive API in a [Google Cloud project](https://console.cloud.google.com/). Configure the consent screen and add test users if the project is in testing. Request the `https://www.googleapis.com/auth/drive.appdata` scope.
+2. Create an OAuth client of type **Web application**. Add each site origin under **Authorized JavaScript origins**, for example `https://example.pages.dev`. Omit paths and trailing slashes. Use the public client ID only. Never put an OAuth client secret in frontend code.
+3. Back up both devices. On the first device, open the personal ledger, enter a strong passphrase in settings, and supply the client ID under **Google Drive**. Select **Muat login Google**, then **Hubungkan dan sinkronkan**. Wait for **Tersinkron**.
+4. Start with an empty personal ledger on the second device. Connect with the same account, client ID, and passphrase. Importing separate copies on both devices can create a conflict.
+5. Sync runs after edits and periodically while the app is active. Check the status before switching devices. Reconnect after reloading the page or when the Google session expires.
+
+If both devices change independently, Kanemori prompts for one complete version. Download both versions before choosing and reapply any missing changes manually. Conflict downloads are unencrypted JSON. Kanemori cannot recover a lost passphrase.
+
+See [OAuth client setup](https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid) and [Drive application data](https://developers.google.com/workspace/drive/api/guides/appdata).
+
+</details>
+
+## Development
+
+The frontend uses React, TypeScript, and Vite. Dexie manages IndexedDB and Zod validates ledger data. The calculation rules live in [src/domain.ts](src/domain.ts), with storage in [src/storage.ts](src/storage.ts) and spreadsheet support in [src/excel.ts](src/excel.ts).
+
+```sh
+npm test
+npm run build
+npx playwright install chromium
+npm run test:browser
+```
+
+Vitest covers accounting rules, pay periods, encrypted backups, and sync with a simulated Drive API. Playwright exercises the production build at desktop and mobile viewport sizes. Live Google authentication requires a configured OAuth client.
+
+[Third-party notices](public/THIRD-PARTY-NOTICES.txt)

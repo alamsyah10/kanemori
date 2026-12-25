@@ -1,0 +1,13 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+coverage/
+.env*
+*.xlsx
+*.csv
+*.log
+*.locked.json
+kanemori-*.json
+versi-*.json
+.DS_Store
