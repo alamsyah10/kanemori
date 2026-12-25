@@ -24,6 +24,11 @@ createServer(async (req, res) => {
       return res.end()
     }
     const url = req.url.split('?')[0]
+    // Cloudflare Pages redirects /index.html to the directory URL.
+    if (test && url === base + 'index.html') {
+      res.writeHead(308, { Location: base })
+      return res.end()
+    }
     const path = url === base ? 'index.html' : url.slice(base.length)
     if (!url.startsWith(base) || !files.has(path)) throw Error()
     const body = await readFile(dir + path)

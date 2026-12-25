@@ -95,3 +95,15 @@ test('paying a scheduled bill keeps the forecast unchanged', async ({ page: p })
   await expect(p.locator('.scene strong')).toHaveText(before)
   await expect(p.locator('.accounts')).toContainText('¥43.000')
 })
+
+test('Cloudflare Pages: the offline cache can serve a second navigation without a redirect', async ({
+  page,
+  context,
+}) => {
+  await start(page)
+  const next = await context.newPage()
+  await start(next)
+  await context.setOffline(true)
+  await next.reload()
+  await expect(next.getByRole('heading', { name: 'Ringkasan keuangan' })).toBeVisible()
+})
