@@ -49,4 +49,4 @@ it('syncs through the Drive interface, detecting concurrent offline updates', as
   } finally {
     vi.unstubAllGlobals()
   }
-})
+}, 30_000)

@@ -519,6 +519,7 @@ function App({ initial }: { initial: Local }) {
   }
   async function apply(book: Book) {
     const target = demo ? await read('personal') : local
+    if (target.family) throw Error('Lepas tautan keluarga sebelum mengimpor buku lain.')
     const result = await commit(target, book)
     localStorage.setItem('kanemori.mode', 'personal')
     update(result)
@@ -605,7 +606,17 @@ function App({ initial }: { initial: Local }) {
               ) : (
                 <Wallet />
               )}
-              {demo ? 'Data contoh' : problem ? 'Cek Drive' : sync.drive ? 'Drive' : 'Pribadi'}
+              {demo
+                ? 'Data contoh'
+                : problem
+                  ? 'Cek Drive'
+                  : local.family
+                    ? sync.drive
+                      ? 'Keluarga'
+                      : 'Lokal'
+                    : sync.drive
+                      ? 'Drive'
+                      : 'Pribadi'}
               <ChevronDown />
             </button>
             <button className="icon" aria-label="Pengaturan" onClick={tools}>
@@ -637,6 +648,11 @@ function App({ initial }: { initial: Local }) {
           </div>
         </div>
         {error && !screen && <div className="notice">{error}</div>}
+        {local.family && !sync.drive && !problem && (
+          <button className="notice" onClick={tools}>
+            Buku keluarga tersimpan lokal · Sambungkan Drive
+          </button>
+        )}
         {problem && (
           <button className="notice" onClick={tools}>
             Drive • {sync.status} — Buka pengaturan
@@ -756,7 +772,8 @@ function App({ initial }: { initial: Local }) {
         {page === 'transactions' && <Transactions {...{ r, b, edit }} initial={filter} />}
         {page === 'reports' && <Reports {...{ r, b, p, edit }} />}
         <div className="foot">
-          <ReceiptText /> {demo ? 'Buku contoh' : 'Buku pribadi'} · {sync.status} · JPY
+          <ReceiptText /> {demo ? 'Buku contoh' : local.family ? 'Buku keluarga' : 'Buku pribadi'} ·{' '}
+          {sync.status} · JPY
         </div>
       </main>
       <nav className="dock">

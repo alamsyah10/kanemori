@@ -1,0 +1,149 @@
+import { test, expect, type Page } from '@playwright/test'
+import { MockDocs, fileId } from './mock-docs'
+
+const pass = 'my shared test phrase'
+const client = '12345-demo.apps.googleusercontent.com'
+const settings = (p: Page) => p.getByRole('button', { name: 'Pengaturan', exact: true }).click()
+const close = (p: Page) => p.getByRole('button', { name: 'Tutup', exact: true }).click()
+const save = (p: Page) => p.getByRole('button', { name: 'Simpan', exact: true }).click()
+const synced = (p: Page) =>
+  expect(p.locator('dialog [role=status]')).toHaveText(/Tersinkron/, { timeout: 10000 })
+const login = (p: Page) => p.getByText('Muat login Google', { exact: true }).click()
+const pwd = (p: Page) => p.getByLabel('Frasa sandi untuk JSON atau Drive')
+const personal = async (p: Page) => {
+  await p.goto('./')
+  await settings(p)
+  await p.getByText('Buka data pribadi', { exact: true }).click()
+}
+async function fakeGoogle(p: Page, who: string, cloud: MockDocs) {
+  p.on('dialog', (d) => d.accept())
+  await p.route('https://accounts.google.com/gsi/client', (route) =>
+    route.fulfill({
+      contentType: 'application/javascript',
+      body: `window.google={accounts:{oauth2:{initTokenClient:opt=>({
+      requestAccessToken(){
+        if(opt.client_id!=='${client}' || opt.scope!=='https://www.googleapis.com/auth/drive.file') throw Error("Access must be per file")
+        opt.callback({access_token:'${who}'})
+      }})}}}`,
+    }),
+  )
+  await p.route('https://apis.google.com/js/api.js', (route) =>
+    route.fulfill({
+      contentType: 'application/javascript',
+      body: `window.gapi={load(name,{callback}){
+       window.google.picker={
+         DocsViewMode:{LIST:'list'},Action:{PICKED:'picked',CANCEL:'cancel'},
+         DocsView:class{setLabel(){return this} setMode(){return this} setMimeTypes(){return this} setOwnedByMe(){return this}},
+         PickerBuilder:class{
+           setTitle(){return this} setDeveloperKey(v){if(v!=='demo-key')throw Error('key');return this}
+           setAppId(v){if(v!=='12345')throw Error('project');return this}
+           setOAuthToken(v){if(v!=='${who}')throw Error('token');return this}
+           setCallback(fn){this.cb=fn;return this} addView(){return this}
+           build(){return {setVisible:()=>{
+             const btn=document.createElement('button')
+             btn.innerText='Mock Picker'
+             btn.onclick=()=>{btn.remove();this.cb({action:'picked',docs:[{id:'${fileId}'}]})}
+             document.body.append(btn)
+           }}}
+         }
+       };callback()
+    }}`,
+    }),
+  )
+  await p.route('https://docs.googleapis.com/**', (route) => {
+    const request = route.request()
+    const { status, body } = cloud.call(
+      request.url(),
+      request.method(),
+      request.headers().authorization,
+      request.postData() || '',
+    )
+    return route.fulfill({
+      status,
+      body,
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+    })
+  })
+}
+test('two Google identities share one encrypted ledger and can both edit from laptop and phone', async ({
+  browser,
+  page: owner,
+}) => {
+  test.setTimeout(65000)
+  const cloud = new MockDocs()
+  const phone = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  try {
+    await fakeGoogle(owner, 'owner-token', cloud)
+    await fakeGoogle(phone, 'spouse-token', cloud)
+    await personal(owner)
+    await owner.locator('.mainadd').click()
+    await owner.getByLabel('Nama rekening').fill('Keluarga Uji')
+    await owner.getByLabel('Saldo awal').fill('5000')
+    await save(owner)
+    await settings(owner)
+    await pwd(owner).fill(pass)
+    await owner.getByLabel('Jenis sinkronisasi').selectOption('create')
+    await owner.getByLabel('Google OAuth Client ID').fill(client)
+    await login(owner)
+    await owner.getByText('Buat buku keluarga', { exact: true }).click()
+    await synced(owner)
+    await expect(owner.getByRole('link', { name: /Buka dokumen/ })).toHaveAttribute(
+      'href',
+      'https://docs.google.com/document/d/' + fileId + '/edit',
+    )
+    expect(cloud.text).not.toContain('Keluarga Uji')
+    await personal(phone)
+    await settings(phone)
+    await pwd(phone).fill('wrong family phrase')
+    await phone.getByLabel('Jenis sinkronisasi').selectOption('join')
+    await phone.getByLabel('Google OAuth Client ID').fill(client)
+    await phone.getByLabel('Project number').fill('12345')
+    await phone.getByLabel('API key Google Picker').fill('demo-key')
+    await login(phone)
+    const choose = async () => {
+      await phone.getByText('Pilih buku di Drive', { exact: true }).click()
+      await phone.getByText('Mock Picker', { exact: true }).click()
+    }
+    await choose()
+    await expect(phone.getByRole('alert')).toContainText('sandi salah')
+    expect(cloud.writes).toBe(1)
+    await pwd(phone).fill(pass)
+    await choose()
+    await synced(phone)
+    expect(
+      await phone.locator('dialog').evaluate((d) => d.scrollWidth - d.clientWidth),
+    ).toBeLessThanOrEqual(1)
+    await close(phone)
+    await expect(phone.locator('.scene strong')).toHaveText('¥5.000')
+    await phone.locator('.plus').click()
+    await phone.getByLabel('Nominal (¥)', { exact: true }).fill('300')
+    await phone.getByLabel('Nama transaksi').fill('Beli apel')
+    await phone.locator('dialog select').nth(1).selectOption({ label: 'Keluarga Uji' })
+    await save(phone)
+    await expect.poll(() => cloud.writes, { timeout: 9000 }).toBe(2)
+    await owner.getByText('Sinkronkan', { exact: true }).click()
+    await expect(owner.locator('.scene strong')).toHaveText('¥4.700')
+    await close(owner)
+    await owner.getByText('Beli apel', { exact: false }).first().click()
+    await owner.getByLabel('Nominal (¥)', { exact: true }).fill('450')
+    await save(owner)
+    await expect.poll(() => cloud.writes, { timeout: 9000 }).toBe(3)
+    expect(cloud.text).not.toContain('Beli apel')
+    await phone.reload()
+    await expect(phone.getByText(/Buku keluarga tersimpan lokal/)).toBeVisible()
+    await settings(phone)
+    await expect(pwd(phone)).toHaveValue('')
+    await pwd(phone).fill(pass)
+    await login(phone)
+    await phone.getByText('Sambungkan kembali', { exact: true }).click()
+    await synced(phone)
+    await expect(phone.locator('.scene strong')).toHaveText('¥4.550')
+    expect([...cloud.tokens].sort()).toEqual(['Bearer owner-token', 'Bearer spouse-token'])
+    expect(await phone.evaluate(() => JSON.stringify(localStorage))).not.toMatch(
+      /spouse-token|my shared test phrase/,
+    )
+  } finally {
+    await phone.close()
+  }
+})

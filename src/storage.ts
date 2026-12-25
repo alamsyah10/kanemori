@@ -4,7 +4,8 @@ import { type Book, empty, id, sample, validate } from './domain'
 export type Clock = Record<string, number>
 export type Snapshot = { book: Book; clock: Clock; updated: string }
 export type Mode = 'demo' | 'personal'
-export type Local = Snapshot & { device: string; rev: number; mode: Mode }
+export type FamilyLink = { documentId: string; base: Snapshot }
+export type Local = Snapshot & { device: string; rev: number; mode: Mode; family?: FamilyLink }
 class DB extends Dexie {
   books!: Table<Local, string>
   constructor() {

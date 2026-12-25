@@ -97,7 +97,34 @@ The included [GitHub Pages workflow](.github/workflows/pages.yml) is an optional
 
 ## Optional Google Drive sync
 
-Opening the same URL on two devices does not synchronize their ledgers. For occasional transfers, export encrypted JSON and restore it on the other device. For ongoing sync, Kanemori can store encrypted snapshots in the Google Drive application data folder.
+Opening the same URL on two devices does not synchronize their ledgers. For occasional transfers, export encrypted JSON and restore it on the other device. For ongoing sync, choose a shared family ledger or private sync for one account.
+
+### Shared family ledger for two Google accounts
+
+Two people can add and edit transactions in the same ledger with their own Google accounts. Kanemori stores an encrypted snapshot in a normal Google Doc in the owner's Drive. Both people use Kanemori to read and edit the ledger. Let Kanemori manage the document contents, including the first line. Keep **General access** set to **Restricted**.
+
+#### One-time setup
+
+1. In one [Google Cloud project](https://console.cloud.google.com/), enable the **Google Drive API**, **Google Docs API**, and **Google Picker API**. Copy its numeric **Project number**.
+2. In [Google Auth Platform](https://console.cloud.google.com/auth/overview), configure branding, choose **External** and add both Google accounts under **Audience → Test users** while testing. In **Data Access**, add `https://www.googleapis.com/auth/drive.file`. This scope covers files created or explicitly opened with this app. The separate private mode uses `drive.appdata`.
+3. In **Clients**, create a **Web application** OAuth client with the exact site origin under **Authorized JavaScript origins**, e.g. `https://example.pages.dev`. Omit paths and trailing slashes. Keep the client ID. The popup flow needs no client secret.
+4. In [Credentials](https://console.cloud.google.com/apis/credentials), create a dedicated browser API key. Restrict **Websites** to your app's origin with a wildcard path, e.g. `https://example.pages.dev/*`, and `https://docs.google.com/*` for the Picker iframe. Restrict the key to **Google Picker API** and **Google Drive API**. Follow the [Google Picker setup](https://developers.google.com/workspace/drive/picker/guides/web-picker-sample).
+5. Enter the public settings in the app. Hosts can optionally supply `VITE_GOOGLE_CLIENT_ID`, `VITE_GOOGLE_PROJECT_NUMBER` and `VITE_GOOGLE_PICKER_KEY` at build time. All Vite client variables are visible to visitors. Never put a client secret, access token, or ledger passphrase there.
+
+#### Connect devices
+
+- **Owner** — Back up the source ledger first. Switch to the personal ledger, open settings and enter a new, strong family passphrase of at least 12 characters. Under **Google Drive**, select **Keluarga · buat buku baru** and enter the client ID. Load Google sign-in if prompted, then choose **Buat buku keluarga** and sign in. This makes the entire current ledger available to the family.
+- **Share once** — Wait for **Tersinkron**, then use **Buka dokumen untuk berbagi**. In Google's Share dialog, invite the other Google account as an **Editor**. Communicate the family passphrase privately. Never share a Google password.
+- **All other devices** — Back up any existing local data. Start from the personal ledger and select **Keluarga · gabung buku**. Enter the same family passphrase, client ID, project number, and restricted Picker key. Click **Muat login Google** if needed and **Pilih buku di Drive**, sign in with the device owner's account, then select the original document. Confirm the ledger counts. Joining replaces the device's entire local personal ledger. A Drive copy has a different ID and cannot be used for sync.
+- **Daily use** — The app saves locally first. While connected, it checks after edits, on returning to the tab, and about every 30 seconds while visible. A form being edited pauses automatic sync. Wait for **Tersinkron** before closing the app. Reconnect with your own Google account and the family passphrase after reload or expiry. Use **Sinkronkan** for an immediate check.
+
+Separate edits are merged by record ID against the last common snapshot. If both people change the same record differently, a deletion conflicts with an edit, or the result would be invalid, sync stops. Download both versions before choosing a whole ledger. Those conflict downloads are unencrypted. Re-enter missing changes manually. A precondition on the [Docs revision](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/batchUpdate) prevents concurrent writes from silently overwriting a newer revision. Retry sync after a rejected write.
+
+This mode suits small household ledgers. The app limits snapshots to 12 MB of original JSON and 800,000 characters of encrypted document text. Keep independent encrypted JSON backups. The passphrase cannot be recovered. Local browser storage, including the merge baseline, is unencrypted. Lock your devices. **Putuskan** disconnects the session. To stop linking the local ledger, use **Pengaturan tautan → Lepas tautan keluarga** after disconnecting. Neither action revokes Google sharing. Removing an editor in Drive blocks future cloud access but cannot remove already downloaded data.
+
+### Private sync for one Google account
+
+Private sync stores encrypted snapshots in the Google Drive application data folder. Files in this folder cannot be shared with a second Google account.
 
 <details>
 <summary>Configure Drive and connect a second device</summary>
@@ -125,6 +152,6 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-Vitest covers accounting rules, pay periods, encrypted backups, and sync with a simulated Drive API. Playwright exercises the production build at desktop and mobile viewport sizes. Live Google authentication requires a configured OAuth client.
+Vitest covers accounting rules, pay periods, encrypted backups, and sync with simulated Drive and Docs APIs. Playwright exercises the production build at desktop and mobile viewport sizes. Live Google authentication requires a configured OAuth client.
 
 [Third-party notices](public/THIRD-PARTY-NOTICES.txt)

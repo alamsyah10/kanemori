@@ -9,6 +9,7 @@ type Google = {
       initTokenClient: (options: {
         client_id: string
         scope: string
+        include_granted_scopes: boolean
         callback: (r: Auth) => void
         error_callback: () => void
       }) => { requestAccessToken: () => void }
@@ -35,13 +36,14 @@ export function prepareGoogle() {
     document.head.append(script)
   })
 }
-export function authorize(client: string) {
+export function authorize(client: string, access = scope) {
   return new Promise<string>((resolve, reject) => {
     const fail = () => reject(Error('Akses Google dibatalkan atau diblokir.'))
     window
       .google!.accounts.oauth2.initTokenClient({
         client_id: client.trim(),
-        scope,
+        scope: access,
+        include_granted_scopes: false,
         callback: (r) => (r.access_token ? resolve(r.access_token) : fail()),
         error_callback: fail,
       })
@@ -51,7 +53,7 @@ export function authorize(client: string) {
 const root = 'https://www.googleapis.com/drive/v3/files'
 const upload = 'https://www.googleapis.com/upload/drive/v3/files'
 const pattern = /^kanemori-v1-[a-f0-9-]{36}\.json$/
-const remote = z.object({
+export const remote = z.object({
   book: z.unknown(),
   clock: z.record(z.uuid(), z.number().int().nonnegative()),
   updated: z.iso.datetime(),
@@ -82,6 +84,7 @@ export class Drive {
   }
   async sync(local: Local): Promise<{ adopt?: Snapshot; conflict?: Snapshot[] }> {
     if (local.mode !== 'personal') throw Error('Sinkronisasi hanya untuk data pribadi.')
+    if (local.family) throw Error('Buku ini masih terhubung ke Drive keluarga.')
     const files: FileInfo[] = []
     let pageToken = ''
     do {
