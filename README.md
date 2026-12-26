@@ -95,7 +95,9 @@ Kanemori builds to static assets. Cloudflare Pages can build from a GitHub repos
 
 Choose **Save and Deploy**. Open the production URL on desktop and mobile. Future pushes to the production branch trigger a new build.
 
-For mobile installation, open the HTTPS site in a supported browser and choose **Install app** or **Add to Home Screen**. Launch the installed app online once before using it offline. Close old tabs and reopen the app after an update.
+For mobile installation, open the HTTPS site in a supported browser and choose **Install app** or **Add to Home Screen**. Launch the installed app online once before using it offline.
+
+The production app checks for a new version on launch, when you return to it, when you reconnect, and every five minutes while visible. After the download succeeds, each tab reloads automatically when it is safe. Open dialogs, hidden balances and active Google Drive sessions delay the reload. If Drive is connected, finish syncing and select **Muat ulang** in the update notice when convenient. Reconnect to Drive after reloading. A tab running a version from before automatic updates may need to be closed and reopened once. Keep site data intact to preserve your local ledger.
 
 The included [GitHub Pages workflow](.github/workflows/pages.yml) is an optional, manually triggered deployment target. Cloudflare Pages works independently. See [Cloudflare Git integration](https://developers.cloudflare.com/pages/get-started/git-integration/) and [build environment configuration](https://developers.cloudflare.com/pages/configuration/build-image/).
 

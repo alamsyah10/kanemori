@@ -50,6 +50,7 @@ import {
 } from './domain'
 import { Modal, AccountForm, EntryForm, kinds, symbols } from './forms'
 import { Tools, useSync, message } from './sync'
+import { useAppUpdate } from './updates'
 import './style.css'
 
 const nav = {
@@ -673,6 +674,8 @@ function App({ initial }: { initial: Local }) {
   }
   const step = (n: number) => go(period(p.start, b.payday, n).start)
   const hasConflict = sync.conflicts.length > 0
+  // Reloading ends the in-memory Google session. Let connected users choose when.
+  const updateReady = useAppUpdate(!!screen || hidden || !!sync.drive || hasConflict || !!toast)
   const problem =
     hasConflict ||
     (!demo &&
@@ -766,6 +769,22 @@ function App({ initial }: { initial: Local }) {
             </button>
           </div>
         </div>
+        {updateReady &&
+          sync.drive &&
+          !screen &&
+          !toast &&
+          (sync.status.startsWith('Tersinkron') && !hasConflict ? (
+            <div className="notice" role="status" style={{ flexWrap: 'wrap' }}>
+              <span>Versi baru siap. Setelah memuat ulang, sambungkan kembali Google Drive.</span>
+              <button className="secondary" onClick={() => window.location.reload()}>
+                Muat ulang
+              </button>
+            </div>
+          ) : (
+            <div className="notice" role="status">
+              Versi baru siap. Selesaikan sinkronisasi Drive sebelum memuat ulang.
+            </div>
+          ))}
         {error && !screen && <div className="notice">{error}</div>}
         {local.family && !sync.drive && !problem && (
           <button className="notice" onClick={tools}>
@@ -974,8 +993,6 @@ async function start() {
     const mode: Mode = localStorage.getItem('kanemori.mode') === 'personal' ? 'personal' : 'demo'
     const local = await read(mode)
     root.render(<App initial={local} />)
-    if (import.meta.env.PROD && 'serviceWorker' in navigator)
-      navigator.serviceWorker.register('./sw.js').catch(console.error)
   } catch (e) {
     root.render(
       <main>
