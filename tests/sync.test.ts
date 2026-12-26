@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import { Drive } from '../src/drive'
+import { Drive } from '../src/sync/drive'
 import { empty, id } from '../src/domain'
 import type { Local } from '../src/storage'
 it('syncs through the Drive interface, detecting concurrent offline updates', async () => {

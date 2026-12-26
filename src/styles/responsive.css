@@ -1,0 +1,402 @@
+@media (max-width: 1080px) {
+  .wrap {
+    width: 94%;
+  }
+  .grid {
+    grid-template-columns: 1.18fr 1fr;
+    gap: 16px;
+  }
+  .panel {
+    padding: 20px 20px 12px;
+  }
+  .chart {
+    gap: 16px;
+  }
+  .legend > div {
+    font-size: 12px;
+  }
+  .acc {
+    padding: 14px 0;
+  }
+  nav button {
+    padding: 12px 10px;
+  }
+  .brand {
+    font-size: 21px;
+  }
+  .scene {
+    padding-left: 24px;
+    background-position: 65% center;
+  }
+  .summary > div,
+  .summary > div + div {
+    padding-left: 16px;
+  }
+}
+@media (max-width: 900px) {
+  nav button {
+    font-size: 12px;
+    padding: 10px 8px;
+    gap: 4px;
+  }
+  .mode {
+    font-size: 11px;
+    padding: 9px;
+  }
+  .toolsbar {
+    gap: 6px;
+  }
+  .brand {
+    gap: 6px;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .chart {
+    flex-direction: column;
+    margin: 16px auto;
+  }
+  .legend {
+    width: 100%;
+    gap: 12px;
+  }
+  .ring {
+    width: 138px;
+  }
+  .titlebar {
+    gap: 10px;
+  }
+  .controls {
+    gap: 7px;
+  }
+  .scene {
+    background-position: 69% center;
+    background-size: 115% 100%;
+  }
+  .summary b {
+    font-size: 15px;
+  }
+  .summary > div,
+  .summary > div + div {
+    padding-left: 9px;
+  }
+  .summary span {
+    font-size: 11px;
+  }
+  .primary {
+    padding-inline: 12px;
+  }
+  .period button {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+  .bar {
+    gap: 6px;
+  }
+}
+@media (max-width: 790px) {
+  .bar nav,
+  .mainadd {
+    display: none;
+  }
+  .dock {
+    display: flex;
+    position: fixed;
+    z-index: 3;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    justify-content: space-evenly;
+    box-shadow: 0 -2px 16px #2548390b;
+    padding: 7px 5px max(7px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+    gap: 0;
+  }
+  .dock button {
+    flex-direction: column;
+    gap: 5px;
+    padding: 6px 0;
+    font-size: 10px;
+    flex: 1;
+    background: transparent;
+  }
+  .dock svg {
+    width: 21px;
+    height: 21px;
+  }
+  .dock button.active svg {
+    stroke-width: 2.3;
+  }
+  .dock .plus {
+    background: var(--accent);
+    border-radius: 50%;
+    color: white;
+    height: 46px;
+    flex: 0 0 46px;
+    margin-inline: 6px;
+  }
+  .plus svg {
+    width: 23px;
+    height: 23px;
+  }
+  body {
+    padding-bottom: 85px;
+  }
+  .toast {
+    bottom: 78px;
+  }
+  .wrap {
+    width: min(92%, 620px);
+  }
+  .bar {
+    height: 66px;
+  }
+  .brand {
+    font-size: 21px;
+    gap: 8px;
+  }
+  .brand img {
+    width: 33px;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .titlebar {
+    padding: 23px 0 18px;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .period {
+    min-height: 38px;
+  }
+  .period button {
+    height: 36px;
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+  .scene {
+    background-size: cover;
+    background-position: right center;
+  }
+  .summary > div,
+  .summary > div + div {
+    padding-left: 16px;
+  }
+  .summary b {
+    font-size: 17px;
+  }
+  .chart {
+    flex-direction: row;
+    gap: 25px;
+    margin: 25px 0;
+  }
+  .ring {
+    width: 38%;
+  }
+  .legend {
+    gap: 16px;
+  }
+  .legend > div {
+    font-size: 13px;
+  }
+  .acc,
+  .item {
+    padding-block: 12px;
+  }
+  .panel {
+    padding: 20px 20px 10px;
+  }
+  h2 {
+    font-size: 17px;
+  }
+  .welcome {
+    flex-wrap: wrap;
+  }
+  .filters {
+    flex-wrap: wrap;
+  }
+  .filters > div {
+    flex: 1 1 100%;
+  }
+  .filters select {
+    font-size: 13px;
+  }
+  .hero ~ .budget-panel {
+    grid-row: 2;
+  }
+}
+@media (max-width: 550px) {
+  .titlebar {
+    align-items: start;
+    flex-direction: column;
+  }
+  .controls,
+  .period {
+    width: 100%;
+  }
+  .period {
+    justify-content: space-between;
+  }
+  .scene {
+    padding: 20px;
+    background-size: 119% auto;
+    background-position: 68% center;
+  }
+  .scene strong {
+    font-size: 33px;
+  }
+  .heroLabel {
+    font-size: 13px;
+  }
+  .subtitle {
+    font-size: 11.5px;
+  }
+  .explain {
+    font-size: 11px;
+    margin-top: 18px;
+    padding: 7px 9px;
+  }
+  .summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 14px 8px 16px;
+    row-gap: 12px;
+  }
+  .summary > div,
+  .summary > div + div {
+    padding-left: 12px;
+  }
+  .summary b {
+    font-size: clamp(12px, 3.6vw, 16px);
+  }
+  .summary span {
+    font-size: 11px;
+  }
+  .panel,
+  .hero {
+    border-radius: 17px;
+  }
+  .link {
+    font-size: 12px;
+  }
+  .icon {
+    width: 34px;
+    height: 34px;
+  }
+  .acc,
+  .item {
+    gap: 10px;
+  }
+  .fill {
+    font-size: 13px;
+  }
+  .fill small,
+  .cash small {
+    font-size: 11px;
+  }
+  .cash,
+  .acc strong {
+    font-size: 13.5px;
+  }
+  .chart {
+    gap: 17px;
+  }
+  .legend > div {
+    gap: 6px;
+    font-size: 12px;
+  }
+  .ring b {
+    font-size: 13px;
+  }
+  button > svg {
+    width: 16px;
+    height: 16px;
+  }
+  .switches button {
+    flex-direction: column;
+    font-size: 11px;
+  }
+  .calendar button {
+    min-height: 50px;
+    font-size: 11px;
+    gap: 4px;
+  }
+  .keys {
+    font-size: 10px;
+    gap: 10px;
+  }
+  .calendar {
+    gap: 3px;
+  }
+  .calendar i {
+    width: 4px;
+    height: 4px;
+  }
+  dialog {
+    width: 100%;
+    max-width: 100%;
+    margin: auto 0 0;
+    border-radius: 21px 21px 0 0;
+    max-height: 94dvh;
+  }
+  dialog > section {
+    padding: 16px 18px max(24px, env(safe-area-inset-bottom));
+  }
+  dialog header {
+    margin-bottom: 8px;
+  }
+  dialog input:not([hidden], [type='checkbox']),
+  dialog select {
+    font-size: 16px;
+    padding-inline: 8px;
+  }
+  .actions button {
+    padding-inline: 11px;
+  }
+  .mode {
+    gap: 4px;
+  }
+  .mode > svg {
+    width: 14px;
+  }
+}
+@media (max-width: 380px) {
+  .panel {
+    padding-inline: 14px;
+  }
+  .scene {
+    background-size: cover;
+    background-position: 57% center;
+  }
+  .mode > svg:first-child,
+  .acc > svg,
+  .item > svg {
+    display: none;
+  }
+  .summary > div,
+  .summary > div + div {
+    padding-left: 6px;
+  }
+  .chart {
+    flex-direction: column;
+  }
+  .legend > div {
+    font-size: 13px;
+  }
+  .titlebar {
+    gap: 9px;
+  }
+  .toolsbar {
+    gap: 4px;
+  }
+  .actions button {
+    padding: 8px;
+  }
+  .brand {
+    font-size: 19px;
+  }
+  .keys {
+    gap: 6px;
+  }
+}

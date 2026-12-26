@@ -1,0 +1,83 @@
+.filters {
+  gap: 12px;
+  padding: 8px 0 20px;
+}
+.filters > div {
+  flex: 2;
+  position: relative;
+}
+.filters svg {
+  position: absolute;
+  left: 12px;
+  top: 13px;
+  color: #71928a;
+}
+.filters div input:not([hidden]) {
+  padding-left: 38px;
+}
+.filters select {
+  flex: 1;
+}
+.week,
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+.week b {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  padding-block: 12px;
+}
+.calendar button {
+  font-size: 13px;
+  flex-direction: column;
+  border-radius: 12px;
+  background: #f5f8f7;
+  min-height: 64px;
+  gap: 6px;
+  line-height: 1.3;
+}
+.calendar button:disabled {
+  visibility: hidden;
+}
+.calendar button:not(:disabled):hover,
+.calendar button.picked {
+  background: #cceadd;
+}
+.calendar button.now {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.calendar span {
+  min-height: 6px;
+  display: flex;
+  gap: 3px;
+}
+.calendar i,
+.keys i {
+  width: 6px;
+  height: 6px;
+}
+i.income {
+  background: #158062;
+}
+i.expense {
+  background: #e88143;
+}
+i.transfer {
+  background: #548bdb;
+}
+i.budget {
+  background: #9464c5;
+}
+.keys {
+  gap: 14px;
+  font-size: 12px;
+  color: var(--muted);
+  margin: 20px 0 8px;
+  justify-content: center;
+}
+.keys span {
+  gap: 5px;
+}

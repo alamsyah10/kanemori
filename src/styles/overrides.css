@@ -1,0 +1,43 @@
+.private .cash,
+.private .acc strong,
+.private .ring b,
+.private .legend b {
+  filter: blur(6px);
+  user-select: none;
+}
+.expected {
+  font-size: 11px;
+  margin-top: 4px;
+  color: #ebffd3;
+}
+@media (min-width: 791px) and (max-width: 900px) {
+  .scene {
+    background-size: cover;
+    background-position: 59% center;
+  }
+}
+.drive-options {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.drive-options p,
+.drive-options small {
+  margin: 0;
+}
+.drive-options summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--muted);
+}
+.tools .box a {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+.tools .rule,
+.tools,
+.tools .box {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

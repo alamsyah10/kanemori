@@ -1,8 +1,8 @@
+import { remoteSnapshot, type SyncProvider, type SyncResult } from './provider'
 import { gzipSync, gunzipSync, strFromU8, strToU8 } from 'fflate'
-import { type Book, validate } from './domain'
-import { remote } from './drive'
+import { validate } from '../domain'
 import { mergeBooks } from './merge'
-import { covers, lock, unlock, type Local, type Snapshot } from './storage'
+import { covers, lock, unlock, type Local, type Snapshot } from '../storage'
 
 export const familyScope = 'https://www.googleapis.com/auth/drive.file'
 const api = 'https://docs.googleapis.com/v1/documents'
@@ -16,11 +16,6 @@ type BodyPart = {
 }
 type Doc = { documentId: string; revisionId?: string; body?: { content: BodyPart[] } }
 type State = { revision: string; end: number; snapshot: Snapshot }
-export type Result = {
-  adopt?: Snapshot
-  merge?: { book: Book; other: Snapshot }
-  conflict?: Snapshot[]
-}
 const snapshot = ({ book, clock, updated }: Snapshot): Snapshot => ({ book, clock, updated })
 function checkId(id: string) {
   if (!/^[\w-]{10,200}$/.test(id)) throw Error('ID dokumen keluarga tidak valid.')
@@ -67,11 +62,12 @@ async function open(id: string, text: string, password: string): Promise<Snapsho
     throw Error('Pilih dokumen keluarga asli, bukan salinannya.')
   const raw = gunzipSync(strToU8(atob(data.payload), true), { out: new Uint8Array(maxBook + 1) })
   if (raw.length > maxBook) throw Error('Buku terlalu besar.')
-  const parsed = remote.parse(JSON.parse(strFromU8(raw)))
+  const parsed = remoteSnapshot.parse(JSON.parse(strFromU8(raw)))
   if (!Object.keys(parsed.clock).length) throw Error('Versi buku tidak valid.')
   return { ...parsed, book: validate(parsed.book) }
 }
-export class Family {
+export class Family implements SyncProvider {
+  readonly pollIntervalMs = 30_000
   private cache?: State
   private constructor(
     private token: string,
@@ -156,7 +152,7 @@ export class Family {
       requests,
     })
   }
-  async sync(local: Local): Promise<Result> {
+  async sync(local: Local): Promise<SyncResult> {
     if (local.mode !== 'personal' || local.family?.documentId !== this.documentId)
       throw Error('Buku keluarga tidak cocok.')
     const { revision, end, snapshot: other } = await this.load()
