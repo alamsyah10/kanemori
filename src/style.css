@@ -174,7 +174,7 @@ nav button:hover,
 .mode:hover,
 .item:hover,
 .acc:hover,
-.envelope:hover,
+.budget-edit:hover,
 .period button:hover {
   background: #f4f8f6;
 }
@@ -362,7 +362,7 @@ header {
 }
 .summary {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   background: #063f35;
   padding: 19px 10px 22px;
 }
@@ -371,7 +371,7 @@ header {
 }
 .summary > div + div {
   border-left: 1px solid #ffffff29;
-  padding-left: 28px;
+  padding-left: 20px;
 }
 .summary span {
   font-size: 12px;
@@ -381,12 +381,12 @@ header {
   display: block;
   margin-top: 6px;
   letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
   font-size: 18px;
   font-weight: 630;
 }
 .acc,
-.item,
-.envelope {
+.item {
   display: flex;
   width: 100%;
   gap: 14px;
@@ -397,8 +397,7 @@ header {
   border-top: 1px solid #edf0ee;
 }
 .acc:first-of-type,
-.item:first-child,
-.envelope:first-of-type {
+.item:first-child {
   border-top: 0;
 }
 .acc {
@@ -815,15 +814,182 @@ i.budget {
 .keys span {
   gap: 5px;
 }
-.envelope {
-  display: grid;
-  gap: 6px;
-  justify-content: stretch;
+.budget-panel {
+  container-type: inline-size;
 }
-progress {
-  height: 10px;
-  accent-color: var(--accent);
-  width: 100%;
+.budget-panel header {
+  margin-bottom: 6px;
+}
+.budget-empty {
+  margin: 12px 0 8px;
+}
+.allocation {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(250px, 2fr) minmax(150px, auto) auto;
+  grid-template-areas: 'edit usage left spend' 'edit usage daily spend';
+  gap: 4px 26px;
+  align-items: center;
+  padding: 15px 0;
+  font-variant-numeric: tabular-nums;
+}
+.allocation + .allocation {
+  border-top: 1px solid var(--border);
+}
+.budget-edit {
+  grid-area: edit;
+  justify-content: flex-start;
+  min-width: 0;
+  border-radius: 12px;
+  gap: 12px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.budget-edit b {
+  font-weight: 640;
+  line-height: 1.4;
+}
+.budget-edit b svg {
+  color: var(--muted);
+  vertical-align: middle;
+  margin-left: 3px;
+}
+.budget-edit small {
+  margin-top: 2px;
+}
+.budget-stats {
+  grid-area: usage;
+}
+.budget-figures {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  font-size: 12px;
+  color: #536863;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+.budget-figures b {
+  color: var(--ink);
+  font-weight: 620;
+}
+.budget-figures span:nth-child(2):not(:last-child) b {
+  color: #93500d;
+}
+.budget-meter {
+  display: flex;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #e8f0ed;
+  margin-top: 9px;
+}
+.budget-meter span:first-child {
+  background: #108367;
+}
+.budget-meter span + span {
+  background: #e6a03c;
+}
+.budget-left {
+  grid-area: left;
+  align-self: end;
+  font-weight: 680;
+  font-size: 16px;
+  color: var(--accent);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.exceeded .budget-left {
+  color: #a93329;
+}
+.exceeded .budget-meter span {
+  background: #cd5343;
+}
+.budget-daily {
+  grid-area: daily;
+  align-self: start;
+  text-align: right;
+  color: #546c65;
+}
+.budget-spend {
+  grid-area: spend;
+  justify-self: end;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 650;
+  background: var(--light);
+  padding: 0 14px;
+  border-radius: 11px;
+  gap: 5px;
+  min-height: 40px;
+}
+.budget-spend:not(:disabled):hover {
+  background: #d5eee2;
+}
+.more-budgets {
+  margin: 6px 0 10px;
+}
+.more-budgets[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+@container (max-width: 820px) {
+  .allocation {
+    grid-template-areas: 'edit left' 'usage usage' 'daily spend';
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 14px 8px;
+    padding: 16px 0 10px;
+  }
+  .allocation + .allocation {
+    margin-top: 8px;
+  }
+  .budget-left {
+    font-size: 15px;
+    max-width: 40cqw;
+    align-self: center;
+  }
+  .budget-daily {
+    align-self: center;
+    text-align: left;
+  }
+  .budget-edit {
+    gap: 9px;
+  }
+  .budget-edit .tile {
+    width: 36px;
+    height: 36px;
+  }
+  .budget-spend {
+    min-height: 42px;
+  }
+}
+@container (max-width: 395px) {
+  .budget-figures {
+    gap: 6px;
+  }
+  .budget-figures span {
+    display: grid;
+    gap: 2px;
+  }
+  .budget-figures b {
+    font-size: 13px;
+  }
+  .budget-edit .tile {
+    display: none;
+  }
+  .budget-daily {
+    font-size: 11.5px;
+  }
+}
+@media (min-width: 791px) and (max-width: 1000px) {
+  .summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 12px;
+  }
+}
+@media (min-width: 791px) and (max-width: 1000px), (max-width: 550px) {
+  .summary > div:nth-child(3) {
+    border-left: 0;
+  }
 }
 .table {
   overflow: auto;
@@ -1077,7 +1243,7 @@ th {
   .filters select {
     font-size: 13px;
   }
-  .hero + .accounts {
+  .hero ~ .budget-panel {
     grid-row: 2;
   }
 }
@@ -1113,7 +1279,9 @@ th {
     padding: 7px 9px;
   }
   .summary {
-    padding: 16px 6px 17px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 14px 8px 16px;
+    row-gap: 12px;
   }
   .summary > div,
   .summary > div + div {

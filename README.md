@@ -60,6 +60,10 @@ Open [http://127.0.0.1:4173](http://127.0.0.1:4173). A release archive that alre
 | Spend ¥3,000 from a ¥20,000 grocery allocation | Select the allocation under **Gunakan alokasi**. The remaining budget is ¥17,000 and the purchase is counted once. |
 | Reserve the remainder of an account with ¥80,000 and a ¥65,000 rent bill | Assign rent to that account and enable **Simpan sisa sebagai tabungan pribadi**. Kanemori reserves ¥15,000 without creating a withdrawal. |
 
+The **Alokasi dana** panel on **Ringkasan** shows paid expenses, linked plans, and the remaining budget. Use **+ Catat** beside a current allocation to preselect it in the expense form. Click the allocation name to edit its amount. The daily guide divides the remaining budget by the days left in this pay period, including today, rounded down to whole yen.
+
+**Tagihan** includes pending expenses and transfer fees. **Sisa alokasi** is the amount still reserved after both paid and planned purchases. A linked purchase moves money out of the remaining budget so it is counted once.
+
 Unused allocations carry forward. To release leftover funds, reduce the allocation to the amount already used. When recording credit card purchases individually, record the card repayment as a transfer to the card account.
 
 ## Backups and privacy

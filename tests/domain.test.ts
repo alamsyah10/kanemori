@@ -3,6 +3,7 @@ import {
   blank,
   empty,
   period,
+  dailyBudget,
   overview,
   series,
   validate,
@@ -102,4 +103,45 @@ it('accepts only the right passphrase', async () => {
   const enc = await lock(book(), 'long test password')
   expect(await unlock(enc, 'long test password')).toEqual(book())
   await expect(unlock(enc, 'other password')).rejects.toThrow()
+})
+
+it('separates planned costs, unused allocations and savings without counting a linked plan twice', () => {
+  const b = book(),
+    budget = row('budget', 60000)
+  const planned = row('expense', 4000, { done: false, budgetId: budget.id })
+  b.entries = [
+    budget,
+    row('expense', 8500, { done: false }),
+    row('expense', 6000, { budgetId: budget.id }),
+    planned,
+    row('transfer', 1000, { to: 'b', fee: 100, done: false }),
+  ]
+  const before = overview(validate(b), p)
+  expect(before.budgets[0]).toMatchObject({ paid: 6000, planned: 4000, used: 10000, left: 50000 })
+  expect(before).toMatchObject({
+    balance: 202000,
+    bills: 12600,
+    allocationLeft: 50000,
+    reserved: 62600,
+    savings: 9000,
+    free: 130400,
+  })
+  planned.done = true
+  const after = overview(validate(b), p)
+  expect(after.budgets[0]).toMatchObject({ paid: 10000, planned: 0, left: 50000 })
+  expect(after).toMatchObject({
+    balance: 198000,
+    bills: 8600,
+    allocationLeft: 50000,
+    free: before.free,
+  })
+  expect(overview(b, period(p.start, 25, 1)).allocationLeft).toBe(50000)
+})
+it('calculates a whole-yen daily guide only for the applicable days', () => {
+  expect(dailyBudget(60000, p.start, p, p.start)).toEqual({ perDay: 1935, days: 31 })
+  expect(dailyBudget(987, p.start, p, p.end)).toEqual({ perDay: 987, days: 1 })
+  expect(dailyBudget(8000, '2027-01-21', p, p.start)).toEqual({ perDay: 2000, days: 4 })
+  expect(dailyBudget(30000, '2026-11-25', p, p.start)).toBeUndefined()
+  expect(dailyBudget(30000, p.start, p, '2027-01-25')).toBeUndefined()
+  expect(dailyBudget(0, p.start, p, p.start)).toBeUndefined()
 })

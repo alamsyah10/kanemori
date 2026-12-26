@@ -150,6 +150,13 @@ export function delta(e: Entry, account: string) {
     return e.account === account ? -e.amount - e.fee : e.to === account ? e.amount : 0
   return e.account === account ? cash(e) : 0
 }
+// The current day and the last day of the pay period both count.
+export function dailyBudget(left: number, start: string, p: Range, now: string) {
+  if (start < p.start || start > p.end || now > p.end || left <= 0) return
+  const from = now > start ? now : start
+  const days = 1 + (Date.parse(p.end) - Date.parse(from)) / 86_400_000
+  return { days, perDay: Math.floor(left / days) }
+}
 export function overview(b: Book, p: Range) {
   const all = b.entries.filter((e) => e.date <= p.end)
   const rows = all.filter((e) => inside(e, p)).sort((a, b) => b.date.localeCompare(a.date))
@@ -158,15 +165,21 @@ export function overview(b: Book, p: Range) {
     .filter((e) => !e.done && e.kind !== 'budget')
     .sort((a, b) => a.date.localeCompare(b.date))
   // Linked purchases release the same amount from their envelope. Unspent allocations carry forward until edited.
-  const used = new Map<string, number>()
-  for (const e of all) if (e.budgetId) used.set(e.budgetId, (used.get(e.budgetId) || 0) + e.amount)
+  const linked = new Map<string, { paid: number; planned: number }>()
+  for (const e of all) {
+    if (!e.budgetId) continue
+    const totals = linked.get(e.budgetId) ?? { paid: 0, planned: 0 }
+    if (e.done) totals.paid += e.amount
+    else totals.planned += e.amount
+    linked.set(e.budgetId, totals)
+  }
   const budgets = all
     .filter((e) => e.kind === 'budget')
-    .map((e) => ({
-      ...e,
-      used: used.get(e.id) || 0,
-      left: Math.max(0, e.amount - (used.get(e.id) || 0)),
-    }))
+    .map((e) => {
+      const { paid, planned } = linked.get(e.id) ?? { paid: 0, planned: 0 }
+      const used = paid + planned
+      return { ...e, paid, planned, used, left: Math.max(0, e.amount - used) }
+    })
   const accounts = b.accounts.map((a) => {
     const balance = a.initial + sum(posted, (e) => delta(e, a.id))
     const pending =
@@ -182,7 +195,9 @@ export function overview(b: Book, p: Range) {
   })
   const balance = sum(accounts, (a) => a.balance)
   const expected = sum(plans, (e) => (e.kind === 'income' ? e.amount : 0))
-  const reserved = sum(plans, outgoing) + sum(budgets, (e) => e.left)
+  const bills = sum(plans, outgoing)
+  const allocationLeft = sum(budgets, (e) => e.left)
+  const reserved = bills + allocationLeft
   const savings = sum(accounts, (a) => a.saved)
   const free = balance + expected - reserved - savings
   const spent = sum(
@@ -219,6 +234,8 @@ export function overview(b: Book, p: Range) {
     balance,
     expected,
     reserved,
+    bills,
+    allocationLeft,
     savings,
     free,
     spent,

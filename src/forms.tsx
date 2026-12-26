@@ -318,7 +318,8 @@ export function EntryForm({
                   patch({
                     date: x.target.value,
                     done: e.done && x.target.value <= today(),
-                    budgetId: '',
+                    budgetId:
+                      x.target.value >= p.start && x.target.value <= p.end ? e.budgetId : '',
                   })
                 }
               />

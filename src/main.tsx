@@ -28,6 +28,7 @@ import {
   TriangleAlert,
   ChevronDown,
   Repeat2,
+  Pencil,
 } from 'lucide-react'
 import { type Local, read, commit, type Mode } from './storage'
 import {
@@ -37,6 +38,7 @@ import {
   type Range,
   today,
   addDays,
+  dailyBudget,
   period,
   fmt,
   yen,
@@ -136,7 +138,8 @@ function Breakdown({ r }: { r: Report }) {
         rows={[
           [r.expected ? 'Saldo tercatat' : 'Saldo', r.balance],
           ['Pemasukan terencana', r.expected],
-          ['Tagihan dan alokasi', -r.reserved],
+          ['Tagihan dan biaya terencana', -r.bills],
+          ['Sisa alokasi', -r.allocationLeft],
           ['Tabungan sisa rekening', -r.savings],
           ['Dana bebas', r.free],
         ]}
@@ -401,6 +404,138 @@ function Transactions({
     </Panel>
   )
 }
+function BudgetPanel({
+  r,
+  p,
+  edit,
+  home = false,
+  hidden = false,
+}: {
+  r: Report
+  p: Range
+  edit: (entry: Entry) => void
+  home?: boolean
+  hidden?: boolean
+}) {
+  const [expanded, setExpanded] = useState(false)
+  const now = today()
+  const current = r.budgets.filter((e) => inside(e, p))
+  const carried = r.budgets.filter((e) => e.date < p.start && e.left > 0)
+  const budgets = [...current, ...carried]
+  const compact = home && budgets.length > 3
+  const visible = compact && !expanded ? budgets.slice(0, 3) : budgets
+  const money = (n: number) => (hidden ? '•••••' : yen(n))
+  return (
+    <Panel
+      cls={home ? 'budget-panel wide' : 'budget-panel'}
+      title="Alokasi dana"
+      link="Buat alokasi"
+      action={() => edit(blank(p.start, 'budget'))}
+    >
+      {!budgets.length && (
+        <p className="budget-empty">
+          Belum ada alokasi. Sisihkan anggaran untuk belanja atau biaya hidup.
+        </p>
+      )}
+      {visible.map((e) => {
+        const account = r.accounts.find((a) => a.id === e.account)
+        const carry = e.date < p.start
+        const pace = dailyBudget(e.left, e.date, p, now)
+        const over = e.used > e.amount
+        const canSpend =
+          !carry && p.start <= now && now <= p.end && e.date <= now && r.accounts.length > 0
+        const paidWidth = e.amount ? Math.min(100, (100 * e.paid) / e.amount) : 0
+        const usedWidth = e.amount ? Math.min(100, (100 * e.used) / e.amount) : 0
+        return (
+          <div className={'allocation' + (over ? ' exceeded' : '')} key={e.id}>
+            <button
+              className="budget-edit"
+              aria-label={'Ubah alokasi ' + e.name}
+              onClick={() => edit(e)}
+            >
+              <span className="tile budget">
+                <PiggyBank size={20} />
+              </span>
+              <span>
+                <b>
+                  {e.name} <Pencil size={12} />
+                </b>
+                <small>{carry ? 'Dari ' + fmt(e.date, true) : account?.name || e.category}</small>
+              </span>
+            </button>
+            <div className="budget-stats">
+              <div className="budget-figures">
+                <span>
+                  Terpakai <b>{money(e.paid)}</b>
+                </span>
+                {e.planned > 0 && (
+                  <span>
+                    Rencana <b>{money(e.planned)}</b>
+                  </span>
+                )}
+                <span>
+                  Anggaran <b>{money(e.amount)}</b>
+                </span>
+              </div>
+              <div className="budget-meter" aria-hidden="true">
+                {!hidden && (
+                  <>
+                    <span style={{ width: paidWidth + '%' }} />
+                    <span style={{ width: usedWidth - paidWidth + '%' }} />
+                  </>
+                )}
+              </div>
+            </div>
+            <strong className="budget-left">
+              {over ? 'Melebihi ' : 'Sisa '}
+              {money(over ? e.used - e.amount : e.left)}
+            </strong>
+            <small className="budget-daily">
+              {carry ? (
+                'Tetap disisihkan'
+              ) : now > p.end ? (
+                'Periode selesai'
+              ) : e.date > now ? (
+                'Mulai ' + fmt(e.date)
+              ) : pace ? (
+                <>
+                  {money(pace.perDay)}/hari · {pace.days} hari
+                </>
+              ) : over ? (
+                'Di atas anggaran'
+              ) : (
+                'Alokasi habis'
+              )}
+            </small>
+            {canSpend && (
+              <button
+                className="budget-spend"
+                aria-label={'Catat pengeluaran dari ' + e.name}
+                onClick={() =>
+                  edit({ ...blank(now), budgetId: e.id, account: e.account, category: e.category })
+                }
+              >
+                <Plus size={16} /> Catat
+              </button>
+            )}
+          </div>
+        )
+      })}
+      {compact && (
+        <button
+          className="link more-budgets"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded
+            ? 'Tampilkan lebih sedikit'
+            : 'Lihat ' + (budgets.length - 3) + ' alokasi lainnya'}{' '}
+          <ChevronDown size={16} />
+        </button>
+      )}
+    </Panel>
+  )
+}
 function Reports({ r, b, p, edit }: { r: Report; p: Range; b: Book; edit: (e: Entry) => void }) {
   return (
     <div className="grid">
@@ -414,23 +549,7 @@ function Reports({ r, b, p, edit }: { r: Report; p: Range; b: Book; edit: (e: En
           ]}
         />
       </Panel>
-      <Panel title="Alokasi dana" link="Buat" action={() => edit(blank(p.start, 'budget'))}>
-        {r.budgets
-          .filter((e) => e.left > 0 || inside(e, p))
-          .map((e) => (
-            <button className="envelope" key={e.id} onClick={() => edit(e)}>
-              <b>{e.name}</b>
-              <small>
-                {fmt(e.date, true)} · {yen(e.used)} dari {yen(e.amount)}
-              </small>
-              <progress value={e.used} max={e.amount || 1} />
-              <small>
-                {e.used > e.amount ? 'Melebihi ' + yen(e.used - e.amount) : 'Sisa ' + yen(e.left)}
-              </small>
-            </button>
-          ))}
-        {!r.budgets.length && <None>Tambahkan alokasi, lalu kaitkan dengan pengeluaran.</None>}
-      </Panel>
+      <BudgetPanel r={r} p={p} edit={edit} />
       <Panel cls="wide" title="Proyeksi enam periode">
         <p>
           Estimasi mengikuti rencana yang sudah kamu catat. Sisa positif rekening tabungan dihitung
@@ -709,7 +828,8 @@ function App({ initial }: { initial: Local }) {
                   {(
                     [
                       ['Total saldo', r.balance],
-                      ['Disisihkan', r.reserved],
+                      ['Tagihan', r.bills],
+                      ['Sisa alokasi', r.allocationLeft],
                       ['Tabungan', r.savings],
                     ] as [string, number][]
                   ).map(([n, v]) => (
@@ -728,6 +848,7 @@ function App({ initial }: { initial: Local }) {
               >
                 <AccountList r={r} open={open} />
               </Panel>
+              <BudgetPanel key={p.start} r={r} p={p} edit={edit} home hidden={hidden} />
               <Panel
                 title="Rencana terdekat"
                 link="Lihat semua"
