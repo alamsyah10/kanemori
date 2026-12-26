@@ -157,6 +157,7 @@ export function dailyBudget(left: number, start: string, p: Range, now: string) 
   const days = 1 + (Date.parse(p.end) - Date.parse(from)) / 86_400_000
   return { days, perDay: Math.floor(left / days) }
 }
+export type Report = ReturnType<typeof overview>
 export function overview(b: Book, p: Range) {
   const all = b.entries.filter((e) => e.date <= p.end)
   const rows = all.filter((e) => inside(e, p)).sort((a, b) => b.date.localeCompare(a.date))

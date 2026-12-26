@@ -149,6 +149,8 @@ See [OAuth client setup](https://developers.google.com/identity/oauth2/web/guide
 
 ## Development
 
+See the [architecture guide](docs/architecture.md) for a map of the code and a walkthrough of how a purchase is saved. The [roadmap](ROADMAP.md) lists planned improvements.
+
 The frontend uses React, TypeScript, and Vite. Dexie manages IndexedDB and Zod validates ledger data. The calculation rules live in [src/domain.ts](src/domain.ts), with storage in [src/storage.ts](src/storage.ts) and spreadsheet support in [src/excel.ts](src/excel.ts).
 
 ```sh

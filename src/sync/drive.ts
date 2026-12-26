@@ -1,6 +1,6 @@
-import { z } from 'zod'
-import { validate } from './domain'
-import { covers, latest, lock, unlock, type Local, type Snapshot } from './storage'
+import { remoteSnapshot, type SyncProvider, type SyncResult } from './provider'
+import { validate } from '../domain'
+import { covers, latest, lock, unlock, type Local, type Snapshot } from '../storage'
 
 type Auth = { access_token?: string; error?: string }
 type Google = {
@@ -36,6 +36,7 @@ export function prepareGoogle() {
     document.head.append(script)
   })
 }
+
 export function authorize(client: string, access = scope) {
   return new Promise<string>((resolve, reject) => {
     const fail = () => reject(Error('Akses Google dibatalkan atau diblokir.'))
@@ -53,15 +54,11 @@ export function authorize(client: string, access = scope) {
 const root = 'https://www.googleapis.com/drive/v3/files'
 const upload = 'https://www.googleapis.com/upload/drive/v3/files'
 const pattern = /^kanemori-v1-[a-f0-9-]{36}\.json$/
-export const remote = z.object({
-  book: z.unknown(),
-  clock: z.record(z.uuid(), z.number().int().nonnegative()),
-  updated: z.iso.datetime(),
-})
 type FileInfo = { id: string; name: string; version: string }
 // Each installation writes only its own encrypted file. The vector clock makes
 // concurrent offline edits explicit, even when device clocks disagree.
-export class Drive {
+export class Drive implements SyncProvider {
+  readonly pollIntervalMs = 60_000
   private cache = new Map<string, { version: string; snapshot: Snapshot }>()
   constructor(
     private token: string,
@@ -82,7 +79,7 @@ export class Drive {
       )
     return res.json()
   }
-  async sync(local: Local): Promise<{ adopt?: Snapshot; conflict?: Snapshot[] }> {
+  async sync(local: Local): Promise<SyncResult> {
     if (local.mode !== 'personal') throw Error('Sinkronisasi hanya untuk data pribadi.')
     if (local.family) throw Error('Buku ini masih terhubung ke Drive keluarga.')
     const files: FileInfo[] = []
@@ -103,7 +100,7 @@ export class Drive {
     for (const file of files) {
       let cached = this.cache.get(file.id)
       if (!cached || cached.version !== file.version) {
-        const data = remote.parse(
+        const data = remoteSnapshot.parse(
           await unlock(
             await this.api(root + '/' + encodeURIComponent(file.id) + '?alt=media'),
             this.password,

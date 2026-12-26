@@ -1,4 +1,4 @@
-import { type Book, validate } from './domain'
+import { type Book, validate } from '../domain'
 
 // Three-way merge by stable ID. A missing record is a deletion. Treat each
 // transaction as a unit so concurrent changes cannot invent a new transaction.
@@ -20,6 +20,7 @@ function records<T extends { id: string }>(before: T[], local: T[], other: T[]) 
   }
   return result
 }
+
 export function mergeBooks(base: Book, local: Book, remote: Book): Book | undefined {
   try {
     return validate({
