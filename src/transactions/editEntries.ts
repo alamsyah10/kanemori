@@ -5,8 +5,25 @@ function follows(original: Entry, candidate: Entry) {
     !!original.series &&
     candidate.series === original.series &&
     !candidate.done &&
-    candidate.date > original.date
+    candidate.date > (original.dueDate ?? original.date)
   )
+}
+
+// Keep one record and its original allocation when a plan becomes a payment.
+export function changeStatus(
+  draft: Entry,
+  original: Entry | undefined,
+  done: boolean,
+  date = draft.date,
+): Entry {
+  if (draft.kind !== 'expense') return { ...draft, date, done }
+  if (!done) {
+    const { dueDate, ...plan } = draft
+    return { ...plan, done: false, date: dueDate ?? date }
+  }
+  const dueDate =
+    draft.dueDate ?? (original?.kind === 'expense' && !original.done ? original.date : undefined)
+  return { ...draft, done, date, ...(dueDate && { dueDate }) }
 }
 
 type EditOptions = { months: number; includeFuture: boolean }

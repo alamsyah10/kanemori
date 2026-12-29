@@ -36,6 +36,9 @@ export function EntryList({ rows, book, edit, agenda }: ListProps) {
               <small>
                 {!agenda && fmt(entry.date) + ' · '}
                 {account(entry.account) || entry.category}
+                {entry.dueDate &&
+                  entry.dueDate !== entry.date &&
+                  ' · Jatuh tempo ' + fmt(entry.dueDate, true)}
                 {transfer && ' → ' + account(entry.to)}
                 {over ? ' · Lewat tempo' : ''}
                 {entry.fee > 0 ? ' · Biaya ' + yen(entry.fee) : ''}

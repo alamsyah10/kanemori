@@ -64,6 +64,10 @@ The **Alokasi dana** panel on **Ringkasan** shows paid expenses, linked plans, a
 
 **Tagihan** includes pending expenses and transfer fees. **Sisa alokasi** is the amount still reserved after both paid and planned purchases. A linked purchase moves money out of the remaining budget so it is counted once.
 
+**Paying across payday (F1).** Open the planned expense, choose **Tandai selesai hari ini** and check the due date, payment date and remaining allocation before saving. You can edit the payment date or amount. Switching back to **Rencana** restores the due date. An earlier report still reserves the bill, but the payment only counts as spending in the period when it was paid.
+
+Update all devices sharing a ledger before recording late payments. Existing books and backups still open. New paid bills may include an optional `dueDate` in JSON and a final **Jatuh tempo** column in Excel. Older clients can reject a cross-period link or discard the extra date. A previously removed allocation link cannot be reconstructed automatically.
+
 Unused allocations carry forward. To release leftover funds, reduce the allocation to the amount already used. When recording credit card purchases individually, record the card repayment as a transfer to the card account.
 
 ## Backups and privacy

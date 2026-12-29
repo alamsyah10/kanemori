@@ -111,6 +111,7 @@ export async function fromExcel(file: File) {
         b.entries.push({
           id: key,
           date: dateOf(date),
+          ...(t.get('P' + i) && { dueDate: dateOf(t.get('P' + i)) }),
           name,
           kind: kind as Entry['kind'],
           amount: Number(amount),
@@ -226,6 +227,7 @@ export async function toExcel(b: Book) {
       'Seri',
       'Rekening',
       'Tujuan',
+      'Jatuh tempo',
     ],
     b.entries.map((e) => [
       e.id,
@@ -242,6 +244,7 @@ export async function toExcel(b: Book) {
       e.budgetId,
       e.series,
       ...[e.account, e.to].map((key) => b.accounts.find((a) => a.id === key)?.name || ''),
+      e.dueDate ?? '',
     ]),
   )
   return write(
