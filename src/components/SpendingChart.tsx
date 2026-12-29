@@ -1,4 +1,6 @@
-import { type Report, yen, sum } from '../domain'
+import { yen } from '../i18n/formatters'
+import { t, label } from '../i18n'
+import { type Report, sum } from '../domain'
 import { EmptyState } from './Panel'
 
 const palettes = [
@@ -16,13 +18,13 @@ const palettes = [
   '#d78199',
 ]
 export function SpendingChart({ report, details = false }: { report: Report; details?: boolean }) {
-  if (!report.spent) return <EmptyState>Belum ada pengeluaran yang selesai.</EmptyState>
+  if (!report.spent) return <EmptyState>{t('noSpending')}</EmptyState>
   const slices =
     details || report.groups.length <= 5
       ? report.groups
       : [
           ...report.groups.slice(0, 4),
-          { label: 'Selebihnya', value: sum(report.groups.slice(4), (x) => x.value) },
+          { label: t('others'), value: sum(report.groups.slice(4), (x) => x.value) },
         ]
   let pct = 0
   const gradient = slices
@@ -36,7 +38,7 @@ export function SpendingChart({ report, details = false }: { report: Report; det
     <div className="chart">
       <div className="ring" style={{ background: 'conic-gradient(' + gradient + ')' }}>
         <div>
-          <small>Total</small>
+          <small>{t('total')}</small>
           <b>{yen(report.spent)}</b>
         </div>
       </div>
@@ -44,7 +46,7 @@ export function SpendingChart({ report, details = false }: { report: Report; det
         {slices.map((g, i) => (
           <div key={g.label}>
             <i style={{ background: palettes[i] }} />
-            <span>{g.label}</span>
+            <span>{label(g.label)}</span>
             <b>{yen(g.value)}</b>
           </div>
         ))}

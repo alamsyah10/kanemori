@@ -4,9 +4,9 @@ Kanemori helps a household answer two questions. How much can we spend before pa
 
 We keep the app usable offline on a phone or laptop. A personal ledger works without an account. Two people can share a ledger through their own Google accounts. The baseline setup requires no paid backend.
 
-## Now · Make the code easier to change
+## Completed · Make the code easier to change
 
-The [architecture guide](docs/architecture.md) describes A1 through A4. The remaining engineering task is A5. Keep structural changes and changes to financial rules in separate pull requests.
+The [architecture guide](docs/architecture.md) describes A1 through A4. The [CI workflow](.github/workflows/ci.yml) implements A5. Keep structural changes and changes to financial rules in separate pull requests.
 
 | Work | Completion check |
 | --- | --- |
@@ -18,17 +18,22 @@ The [architecture guide](docs/architecture.md) describes A1 through A4. The rema
 
 **Review rule.** An existing personal ledger and a linked family ledger must still open with their original IDs. Test offline startup, Excel and JSON import, edits on two devices and a release arriving during an unsaved edit. Keep the storage schema, backup format and Google permissions stable during the refactor.
 
-## Next · Make balances easier to trust
+## Completed · Language preferences
+
+- [x] L1 · Bundle Indonesian, English and Japanese translations for offline use. Keep the preference local to each browser.
+- [x] L2 · Localize the interface, calendar, dates and number separators. Keep JPY amounts, saved values and user text unchanged. Test two languages on one shared family ledger.
+
+## Make balances easier to trust
 
 ### F1 · Settle a bill across payday
 
-- [ ] Retain the due date, actual payment date and funding allocation when a planned expense is paid in a later period.
-- [ ] Show the effect on the original allocation before saving. Keep the payment in the actual payment period.
-- [ ] Cover on-time, late, edited and cancelled payments in automated tests.
+- [x] Retain the due date, actual payment date and funding allocation when a planned expense is paid in a later period.
+- [x] Show the effect on the original allocation before saving. Keep the payment in the actual payment period.
+- [x] Cover on-time, late, edited and cancelled payments in automated tests.
 
 **Example.** Payday is the 25th. A ¥60,000 allocation already has ¥50,000 spent and ¥3,000 reserved for a payment due on the 24th. The uncommitted amount is ¥7,000. Paying that bill on the 25th should leave ¥7,000 uncommitted. The account balance falls once and available funds stay unchanged if nothing else changes.
 
-### F2 · Close a pay period
+### F2 · Close a pay period (next)
 
 - [ ] Let the user carry a remainder forward, release it, reserve it as savings or keep it for an outstanding bill.
 - [ ] Preview the next period and show which bills stay funded. Closing the same period twice must leave balances unchanged.
@@ -60,7 +65,7 @@ The [architecture guide](docs/architecture.md) describes A1 through A4. The rema
 
 - **Planning** — Savings targets, card statement cycles, recurring subscriptions and a purchase simulator that leaves the real ledger unchanged.
 - **Reports** — Compare completed pay periods and explain major changes in spending by category.
-- **Accessibility and languages** — Improve keyboard and screen reader flows, test dark mode and explore English and Japanese labels.
+- **Accessibility** — Improve keyboard and screen reader flows and test dark mode in all three languages.
 - **Import and currencies** — Review scanned receipts before saving. Record exchange rates and remittance fees explicitly for a second currency.
 - **Privacy** — Evaluate encrypted local storage, including recovery and how to open a ledger offline.
 

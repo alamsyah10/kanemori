@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 
@@ -28,7 +29,7 @@ export function Modal({
       <section>
         <header>
           <h2>{title}</h2>
-          <button aria-label="Tutup" className="icon" onClick={close}>
+          <button aria-label={t('close')} className="icon" onClick={close}>
             <X />
           </button>
         </header>

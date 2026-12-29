@@ -1,7 +1,10 @@
+import { fmt } from '../i18n/formatters'
+import { useTranslation } from 'react-i18next'
+import { t, message } from '../i18n'
 import { errorMessage } from '../errors'
 import { useState, useEffect } from 'react'
 import { Check, TriangleAlert } from 'lucide-react'
-import { type Book, type Entry, blank, today, period, fmt, overview } from '../domain'
+import { type Book, type Entry, blank, today, period, overview } from '../domain'
 import { type Local, read, commit } from '../storage'
 import { useAppUpdate } from '../updates'
 import { useSync } from '../sync/useSync'
@@ -20,6 +23,7 @@ import { dialogTitle, PeriodPicker } from './dialogs'
 import type { Page, Screen } from './navigation'
 
 export function App({ initial }: { initial: Local }) {
+  useTranslation()
   const [local, update] = useState(initial),
     [page, setPage] = useState<Page>('home'),
     [screen, open] = useState<Screen>(),
@@ -74,7 +78,7 @@ export function App({ initial }: { initial: Local }) {
     go(today())
     visit('home')
     close()
-    show('Data pribadi berhasil diimpor')
+    show(t('imported'))
   }
   async function save(edited: Book) {
     try {
@@ -83,7 +87,7 @@ export function App({ initial }: { initial: Local }) {
       const next = await commit(local, edited)
       update(next)
       close()
-      show(demo ? 'Tersimpan di buku contoh' : 'Tersimpan di perangkat ini')
+      show(demo ? t('demoSaved') : t('savedHere'))
       return true
     } catch (e) {
       warn(errorMessage(e))
@@ -121,25 +125,25 @@ export function App({ initial }: { initial: Local }) {
           !toast &&
           (sync.status.startsWith('Tersinkron') && !hasConflict ? (
             <div className="notice" role="status" style={{ flexWrap: 'wrap' }}>
-              <span>Versi baru siap. Setelah memuat ulang, sambungkan kembali Google Drive.</span>
+              <span>{t('updated')}</span>
               <button className="secondary" onClick={() => window.location.reload()}>
-                Muat ulang
+                {t('reload')}
               </button>
             </div>
           ) : (
             <div className="notice" role="status">
-              Versi baru siap. Selesaikan sinkronisasi Drive sebelum memuat ulang.
+              {t('updateWait')}
             </div>
           ))}
-        {error && !screen && <div className="notice">{error}</div>}
+        {error && !screen && <div className="notice">{message(error)}</div>}
         {local.family && !sync.drive && !problem && (
           <button className="notice" onClick={tools}>
-            Buku keluarga tersimpan lokal · Sambungkan Drive
+            {t('offlineFamily')}
           </button>
         )}
         {problem && (
           <button className="notice" onClick={tools}>
-            Drive • {sync.status} — Buka pengaturan
+            {t('driveAlert', { status: message(sync.status) })}
           </button>
         )}
         {report.accounts
@@ -147,19 +151,19 @@ export function App({ initial }: { initial: Local }) {
           .map((a) => (
             <div className="notice" key={a.id}>
               <TriangleAlert size={18} />
-              {a.name} berpotensi kekurangan saldo{' '}
-              {a.short ? 'pada ' + fmt(a.short, true) : 'setelah alokasi'}. Periksa rencana
-              pembayaran.
+              {a.short
+                ? t('shortDate', { name: a.name, date: fmt(a.short, true) })
+                : t('shortBudget', { name: a.name })}
             </div>
           ))}
         {personalStart && (
           <div className="welcome">
             <div>
-              <h2>Mulai catatan pribadimu</h2>
-              <p>Tambahkan saldo awal, impor Excel atau sambungkan Drive dari perangkat lain.</p>
+              <h2>{t('start')}</h2>
+              <p>{t('startHint')}</p>
             </div>
             <button className="secondary" onClick={tools}>
-              Impor atau hubungkan
+              {t('importConnect')}
             </button>
           </div>
         )}
@@ -178,7 +182,7 @@ export function App({ initial }: { initial: Local }) {
         <Modal title={dialogTitle(screen, book)} close={close}>
           {error && (
             <div className="notice" role="alert">
-              {error}
+              {message(error)}
             </div>
           )}
           {screen.kind === 'entry' && (

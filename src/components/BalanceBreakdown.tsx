@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import type { Report } from '../domain'
 import { Amounts } from './Amounts'
 
@@ -6,34 +7,28 @@ export function BalanceBreakdown({ report }: { report: Report }) {
     <>
       <Amounts
         rows={[
-          [report.expected ? 'Saldo tercatat' : 'Saldo', report.balance],
-          ['Pemasukan terencana', report.expected],
-          ['Tagihan dan biaya terencana', -report.bills],
-          ['Sisa alokasi', -report.allocationLeft],
-          ['Tabungan sisa rekening', -report.savings],
-          ['Dana bebas', report.free],
+          [report.expected ? t('posted') : t('balance'), report.balance],
+          [t('expected'), report.expected],
+          [t('billsFees'), -report.bills],
+          [t('remaining'), -report.allocationLeft],
+          [t('savedAccounts'), -report.savings],
+          [t('free'), report.free],
         ]}
       />
-      <p>
-        Proyeksi sampai akhir periode mencakup semua rencana yang belum selesai, termasuk periode
-        sebelumnya. Penghasilan terencana belum tentu sudah masuk.
-      </p>
+      <p>{t('projectionHint')}</p>
       {report.accounts.map((a) => (
         <div className="box" key={a.id}>
           <h3>{a.name}</h3>
           <Amounts
             rows={[
-              ['Saldo tercatat', a.balance],
-              ['Setelah rencana', a.ending],
-              ['Disimpan otomatis', a.saved],
+              [t('posted'), a.balance],
+              [t('projected'), a.ending],
+              [t('automatic'), a.saved],
             ]}
           />
         </div>
       ))}
-      <small>
-        Rencana tanpa rekening hanya memengaruhi total. Pilih rekening pada setiap rencana untuk
-        menghitung kebutuhan saldo per rekening.
-      </small>
+      <small>{t('unassigned')}</small>
     </>
   )
 }

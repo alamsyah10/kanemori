@@ -2,6 +2,9 @@ import { readdir, readFile, writeFile } from 'node:fs/promises'
 const notices = []
 for (const pkg of [
   'react',
+  'i18next',
+  'react-i18next',
+  'html-parse-stringify',
   'react-dom',
   'scheduler',
   'dexie',
@@ -17,4 +20,4 @@ for (const pkg of [
   if (!license) throw Error('License not found: ' + pkg)
   notices.push(pkg + '\n' + (await readFile(dir + license, 'utf8')))
 }
-await writeFile('public/THIRD-PARTY-NOTICES.txt', notices.join('\n\n'))
+await writeFile('public/THIRD-PARTY-NOTICES.txt', notices.join('\n\n').replaceAll('\r\n', '\n'))

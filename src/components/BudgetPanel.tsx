@@ -1,16 +1,8 @@
+import { yen, fmt } from '../i18n/formatters'
+import { t, label } from '../i18n'
 import { useState } from 'react'
 import { PiggyBank, Pencil, Plus, ChevronDown } from 'lucide-react'
-import {
-  type Entry,
-  type Report,
-  type Range,
-  inside,
-  today,
-  yen,
-  fmt,
-  dailyBudget,
-  blank,
-} from '../domain'
+import { type Entry, type Report, type Range, inside, today, dailyBudget, blank } from '../domain'
 import { Panel } from './Panel'
 
 export function BudgetPanel({
@@ -37,15 +29,11 @@ export function BudgetPanel({
   return (
     <Panel
       cls={home ? 'budget-panel wide' : 'budget-panel'}
-      title="Alokasi dana"
-      link="Buat alokasi"
+      title={t('budgets')}
+      link={t('addBudget')}
       action={() => edit(blank(range.start, 'budget'))}
     >
-      {!budgets.length && (
-        <p className="budget-empty">
-          Belum ada alokasi. Sisihkan anggaran untuk belanja atau biaya hidup.
-        </p>
-      )}
+      {!budgets.length && <p className="budget-empty">{t('noBudgets')}</p>}
       {visible.map((budget) => {
         const account = report.accounts.find((a) => a.id === budget.account)
         const carry = budget.date < range.start
@@ -63,7 +51,7 @@ export function BudgetPanel({
           <div className={'allocation' + (over ? ' exceeded' : '')} key={budget.id}>
             <button
               className="budget-edit"
-              aria-label={'Ubah alokasi ' + budget.name}
+              aria-label={t('editBudget', { name: budget.name })}
               onClick={() => edit(budget)}
             >
               <span className="tile budget">
@@ -74,22 +62,24 @@ export function BudgetPanel({
                   {budget.name} <Pencil size={12} />
                 </b>
                 <small>
-                  {carry ? 'Dari ' + fmt(budget.date, true) : account?.name || budget.category}
+                  {carry
+                    ? t('carried', { date: fmt(budget.date, true) })
+                    : account?.name || label(budget.category)}
                 </small>
               </span>
             </button>
             <div className="budget-stats">
               <div className="budget-figures">
                 <span>
-                  Terpakai <b>{money(budget.paid)}</b>
+                  {t('used')} <b>{money(budget.paid)}</b>
                 </span>
                 {budget.planned > 0 && (
                   <span>
-                    Rencana <b>{money(budget.planned)}</b>
+                    {t('planned')} <b>{money(budget.planned)}</b>
                   </span>
                 )}
                 <span>
-                  Anggaran <b>{money(budget.amount)}</b>
+                  {t('budgetTotal')} <b>{money(budget.amount)}</b>
                 </span>
               </div>
               <div className="budget-meter" aria-hidden="true">
@@ -102,30 +92,29 @@ export function BudgetPanel({
               </div>
             </div>
             <strong className="budget-left">
-              {over ? 'Melebihi ' : 'Sisa '}
+              {over ? t('over') + ' ' : t('left') + ' '}
               {money(over ? budget.used - budget.amount : budget.left)}
             </strong>
             <small className="budget-daily">
-              {carry ? (
-                'Tetap disisihkan'
-              ) : now > range.end ? (
-                'Periode selesai'
-              ) : budget.date > now ? (
-                'Mulai ' + fmt(budget.date)
-              ) : pace ? (
-                <>
-                  {money(pace.perDay)}/hari · {pace.days} hari
-                </>
-              ) : over ? (
-                'Di atas anggaran'
-              ) : (
-                'Alokasi habis'
-              )}
+              {carry
+                ? t('reserved')
+                : now > range.end
+                  ? t('ended')
+                  : budget.date > now
+                    ? t('startDate', { date: fmt(budget.date) })
+                    : pace
+                      ? t(pace.days === 1 ? 'lastDay' : 'daily', {
+                          money: money(pace.perDay),
+                          days: pace.days,
+                        })
+                      : over
+                        ? t('exceeded')
+                        : t('exhausted')}
             </small>
             {canSpend && (
               <button
                 className="budget-spend"
-                aria-label={'Catat pengeluaran dari ' + budget.name}
+                aria-label={t('spendFrom', { name: budget.name })}
                 onClick={() =>
                   edit({
                     ...blank(now),
@@ -135,7 +124,7 @@ export function BudgetPanel({
                   })
                 }
               >
-                <Plus size={16} /> Catat
+                <Plus size={16} /> {t('record')}
               </button>
             )}
           </div>
@@ -147,9 +136,7 @@ export function BudgetPanel({
           aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
         >
-          {expanded
-            ? 'Tampilkan lebih sedikit'
-            : 'Lihat ' + (budgets.length - 3) + ' alokasi lainnya'}{' '}
+          {expanded ? t('less') : t('moreBudgets', { n: budgets.length - 3 })}{' '}
           <ChevronDown size={16} />
         </button>
       )}

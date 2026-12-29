@@ -2,7 +2,7 @@
 
 Kanemori is a personal finance app for people who budget from one payday to the next. It shows how much is left to spend after bills and savings.
 
-Kanemori stores records in the browser. Once the production app has loaded, it can run offline. It tracks whole Japanese yen (JPY). The interface is currently in Indonesian.
+Kanemori stores records in the browser. Once the production app has loaded, it can run offline. It tracks whole Japanese yen (JPY). The interface is available in Indonesian (default), English and Japanese.
 
 ![Kanemori dashboard showing a sample pay period, account balances, upcoming bills, and spending by category](docs/desktop.png)
 
@@ -38,6 +38,8 @@ Open [http://127.0.0.1:4173](http://127.0.0.1:4173). A release archive that alre
 > **Keep the same browser profile and site address for everyday use.** Development, local production, and hosted URLs use separate browser storage. Export a backup before switching between them.
 
 ## Using Kanemori
+
+Open **Pengaturan → Bahasa** to choose **Bahasa Indonesia**, **English** or **日本語**. The language applies immediately and stays in this browser, even offline. Each family member can use a different language. Dates and number separators follow the interface language. Amounts remain in whole yen. Account names, transaction names and notes appear as entered. The Excel template retains its Indonesian sheet names and values so existing imports still work.
 
 <img src="docs/phone.png" alt="Mobile dashboard with the transaction shortcut in the bottom navigation" width="270" align="right">
 

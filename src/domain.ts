@@ -17,15 +17,6 @@ export function period(anchor: string, payday: number, offset = 0) {
   const start = month(anchor, offset - (anchor < month(anchor, 0, payday) ? 1 : 0), payday)
   return { start, end: addDays(month(start, 1, payday), -1) }
 }
-export function fmt(d: string, year = false) {
-  return new Intl.DateTimeFormat('id-ID', {
-    timeZone: 'UTC',
-    day: 'numeric',
-    month: 'short',
-    year: year ? 'numeric' : undefined,
-  }).format(new Date(d))
-}
-export const yen = (v: number) => (v < 0 ? '−' : '') + '¥' + Math.abs(v).toLocaleString('id-ID')
 export const categories = [
   'Makanan',
   'Belanja',

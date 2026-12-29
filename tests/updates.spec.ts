@@ -6,7 +6,7 @@ import type { AddressInfo } from 'node:net'
 
 // A real origin is required. Playwright page routes cannot replace the browser's
 // own request for an updated service worker. Serve two builds on the same port.
-const test = base.extend<{ deploy: (partial?: boolean) => void }>({
+const test = base.extend<{ deploy: (partial?: boolean) => string }>({
   deploy: async ({ page, baseURL }, use) => {
     const html = readFileSync('dist/index.html', 'utf8')
     const worker = readFileSync('dist/sw.js', 'utf8')
@@ -38,7 +38,8 @@ const test = base.extend<{ deploy: (partial?: boolean) => void }>({
       await page.waitForFunction(() => !!navigator.serviceWorker.controller)
       await use((partial = false) => {
         script = worker.replaceAll(id, next)
-        if (!partial) home = html.replaceAll(id, next).replace('<title>', '<title>Updated ')
+        if (!partial) home = html.replaceAll(id, next)
+        return next
       })
     } finally {
       server.close()
@@ -47,6 +48,8 @@ const test = base.extend<{ deploy: (partial?: boolean) => void }>({
   },
 })
 
+// The app localizes the document title. Check the build the browser actually loaded.
+const build = (p: Page) => p.locator('meta[name="kanemori-build"]')
 const reconnect = (p: Page) => p.evaluate(() => window.dispatchEvent(new Event('online')))
 
 test('updates an idle tab and protects an unsaved transaction in another tab', async ({
@@ -61,17 +64,17 @@ test('updates an idle tab and protects an unsaved transaction in another tab', a
   await page.getByLabel('Nominal (¥)', { exact: true }).fill('125')
   await page.getByLabel('Nama transaksi').fill('Kopi uji')
   await page.getByRole('combobox', { name: 'Rekening' }).selectOption({ label: 'Bank Sakura' })
-  deploy()
+  const next = deploy()
   await reconnect(idle)
-  await expect(idle).toHaveTitle(/^Updated /, { timeout: 12000 })
-  await expect(page).not.toHaveTitle(/^Updated /)
+  await expect(build(idle)).toHaveAttribute('content', next, { timeout: 12000 })
+  await expect(build(page)).not.toHaveAttribute('content', next)
   await expect(page.getByLabel('Nama transaksi')).toHaveValue('Kopi uji')
   await page.getByRole('button', { name: 'Simpan', exact: true }).click()
-  await expect(page).toHaveTitle(/^Updated /, { timeout: 10000 })
+  await expect(build(page)).toHaveAttribute('content', next, { timeout: 10000 })
   await expect(page.getByText('Kopi uji').first()).toBeVisible()
   await context.setOffline(true)
   await page.reload()
-  await expect(page).toHaveTitle(/^Updated /)
+  await expect(build(page)).toHaveAttribute('content', next)
   await expect(page.getByText('Kopi uji').first()).toBeVisible()
 })
 
@@ -79,7 +82,7 @@ test('rejects a partial release and retries the next time the app is online', as
   page,
   deploy,
 }) => {
-  deploy(true)
+  const next = deploy(true)
   const state = await page.evaluate(async () => {
     const registration = await navigator.serviceWorker.ready
     const result = new Promise<string>((resolve) => {
@@ -94,9 +97,9 @@ test('rejects a partial release and retries the next time the app is online', as
     return result
   })
   expect(state).toBe('redundant')
-  await expect(page).not.toHaveTitle(/^Updated /)
+  await expect(build(page)).not.toHaveAttribute('content', next)
   await expect(page.locator('.summary')).toBeVisible()
   deploy()
   await reconnect(page)
-  await expect(page).toHaveTitle(/^Updated /, { timeout: 12000 })
+  await expect(build(page)).toHaveAttribute('content', next, { timeout: 12000 })
 })

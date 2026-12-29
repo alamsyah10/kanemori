@@ -1,16 +1,8 @@
+import { yen, fmt } from '../i18n/formatters'
+import { t, label } from '../i18n'
 import { useState } from 'react'
 import { Check } from 'lucide-react'
-import {
-  type Book,
-  type Entry,
-  blank,
-  period,
-  inside,
-  today,
-  yen,
-  categories,
-  fmt,
-} from '../domain'
+import { type Book, type Entry, blank, period, inside, today, categories } from '../domain'
 import { FormActions } from '../components/FormActions'
 import { kinds, symbols } from './entryKinds'
 import { removeEntry, saveEntry, changeStatus } from './editEntries'
@@ -54,7 +46,7 @@ export function EntryForm({
   ))
   function submit() {
     if (draft.done && draft.date > today()) {
-      alert('Gunakan tanggal pembayaran aktual atau pilih Rencana.')
+      alert(t('futureDate'))
       return
     }
     const entries = saveEntry(book.entries, draft, { months, includeFuture })
@@ -91,16 +83,16 @@ export function EntryForm({
               }}
             >
               <Icon size={16} />
-              {kinds[k]}
+              {label(kinds[k])}
             </button>
           )
         })}
       </div>
       {transfer && book.accounts.length < 2 ? (
         <>
-          <p>Transfer membutuhkan dua rekening berbeda.</p>
+          <p>{t('needTwo')}</p>
           <button className="secondary" type="button" onClick={onAccount}>
-            Tambah rekening
+            {t('addAccount')}
           </button>
         </>
       ) : (
@@ -112,11 +104,11 @@ export function EntryForm({
               onClick={() => setDraft(changeStatus(draft, original, true, today()))}
             >
               <Check />
-              Tandai selesai hari ini
+              {t('payToday')}
             </button>
           )}
           <label>
-            Nominal (¥)
+            {t('amount')}
             <input
               autoFocus
               required
@@ -131,24 +123,20 @@ export function EntryForm({
             />
           </label>
           <label>
-            Nama transaksi
+            {t('entryName')}
             <input
               required={!transfer}
               maxLength={120}
               value={draft.name}
               onChange={(x) => patch({ name: x.target.value })}
               placeholder={
-                transfer
-                  ? 'Transfer'
-                  : budget
-                    ? 'Misalnya biaya hidup'
-                    : 'Misalnya belanja mingguan'
+                transfer ? t('transfer') : budget ? t('exampleBudget') : t('exampleExpense')
               }
             />
           </label>
           <div className="pair">
             <label>
-              {draft.dueDate ? 'Tanggal pembayaran' : 'Tanggal'}
+              {draft.dueDate ? t('paidOn') : t('date')}
               <input
                 type="date"
                 required
@@ -165,57 +153,59 @@ export function EntryForm({
             </label>
             {!budget ? (
               <label>
-                Status
+                {t('status')}
                 <select
                   value={draft.done ? 'yes' : 'no'}
                   onChange={(x) =>
                     setDraft(changeStatus(draft, original, x.target.value === 'yes'))
                   }
                 >
-                  <option value="no">Rencana</option>
-                  <option value="yes">Selesai</option>
+                  <option value="no">{t('planned')}</option>
+                  <option value="yes">{t('done')}</option>
                 </select>
               </label>
             ) : (
               <label>
-                Jenis
+                {t('type')}
                 <select disabled>
-                  <option>Alokasi dana</option>
+                  <option>{t('budgets')}</option>
                 </select>
               </label>
             )}
           </div>
           <div className="pair">
             <label>
-              {transfer ? 'Dari' : 'Rekening'}
+              {transfer ? t('from') : t('account')}
               <select
                 value={draft.account}
                 required={draft.done || transfer}
                 onChange={(x) => patch({ account: x.target.value })}
               >
                 <option value="">
-                  {draft.done || transfer ? 'Pilih rekening' : 'Belum ditentukan'}
+                  {draft.done || transfer ? t('chooseAccount') : t('unassignedAccount')}
                 </option>
                 {options}
               </select>
             </label>
             {transfer ? (
               <label>
-                Tujuan
+                {t('destination')}
                 <select required value={draft.to} onChange={(x) => patch({ to: x.target.value })}>
-                  <option value="">Pilih tujuan</option>
+                  <option value="">{t('chooseTarget')}</option>
                   {options}
                 </select>
               </label>
             ) : (
               <label>
-                Kategori
+                {t('category')}
                 <select
                   value={draft.category}
                   onChange={(x) => patch({ category: x.target.value })}
                 >
                   {categories.map((c) => (
-                    <option key={c}>{c}</option>
+                    <option key={c} value={c}>
+                      {label(c)}
+                    </option>
                   ))}
                 </select>
               </label>
@@ -223,7 +213,7 @@ export function EntryForm({
           </div>
           {transfer && (
             <label>
-              Biaya transfer (¥)
+              {t('transferFee')}
               <input
                 type="number"
                 min="0"
@@ -237,9 +227,9 @@ export function EntryForm({
           )}
           {draft.kind === 'expense' && allocations.length > 0 && (
             <label>
-              Gunakan alokasi
+              {t('useBudget')}
               <select value={draft.budgetId} onChange={(x) => patch({ budgetId: x.target.value })}>
-                <option value="">Tanpa alokasi</option>
+                <option value="">{t('noBudget')}</option>
                 {allocations.map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.name} ({yen(t.amount)})
@@ -250,31 +240,25 @@ export function EntryForm({
           )}
           {draft.dueDate && (
             <div className="box" role="status">
-              <b>Jatuh tempo {fmt(draft.dueDate, true)}</b>
-              {draft.date && <p>Pembayaran dicatat pada {fmt(draft.date, true)}.</p>}
+              <b>{t('due', { date: fmt(draft.dueDate, true) })}</b>
+              {draft.date && <p>{t('posting', { date: fmt(draft.date, true) })}</p>}
               {funding && (
                 <small>
                   {funding.name} · {fmt(funding.date, true)} ·{' '}
-                  {remaining < 0 ? 'Melebihi ' : 'Sisa '}
+                  {remaining < 0 ? t('over') + ' ' : t('left') + ' '}
                   {yen(Math.abs(remaining))}
                 </small>
               )}
             </div>
           )}
-          {budget && (
-            <small>
-              Alokasi menyisihkan dana. Saat mencatat pengeluaran, pilih alokasi ini agar saldo
-              bebas tidak berkurang dua kali. Sisa alokasi terus dicadangkan sampai kamu
-              mengubahnya.
-            </small>
-          )}
+          {budget && <small>{t('budgetHint')}</small>}
           {!original && !draft.budgetId && (
             <label>
-              Pengulangan
+              {t('recurring')}
               <select value={months} onChange={(x) => setMonths(Number(x.target.value))}>
                 {[1, 3, 6, 12, 24].map((n) => (
                   <option key={n} value={n}>
-                    {n === 1 ? 'Sekali saja' : 'Bulanan, ' + n + ' kali termasuk ini'}
+                    {n === 1 ? t('once') : t('monthly', { n })}
                   </option>
                 ))}
               </select>
@@ -287,14 +271,14 @@ export function EntryForm({
                 checked={includeFuture}
                 onChange={(x) => setIncludeFuture(x.target.checked)}
               />
-              Terapkan juga ke rencana berikutnya dalam seri ini (tanggal dan status tetap)
+              {t('following')}
             </label>
           )}
           <label>
-            Catatan
+            {t('note')}
             <input
               maxLength={1000}
-              placeholder="Opsional"
+              placeholder={t('optional')}
               value={draft.note}
               onChange={(x) => patch({ note: x.target.value })}
             />
@@ -303,9 +287,7 @@ export function EntryForm({
             remove={
               original
                 ? () => {
-                    const question = includeFuture
-                      ? 'Hapus transaksi ini dan rencana berikutnya dalam seri?'
-                      : 'Hapus transaksi ini?'
+                    const question = includeFuture ? t('deleteFuture') : t('deleteEntry')
                     if (confirm(question))
                       save({ ...book, entries: removeEntry(book.entries, original, includeFuture) })
                   }

@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { useState, useEffect, useRef } from 'react'
 import { Cloud } from 'lucide-react'
 import { type Local } from '../storage'
@@ -61,13 +62,7 @@ export function DriveConnection({
     const picking = family && !local.family && join
     if (picking && (!key.trim() || !/^\d+$/.test(project.trim())))
       throw Error('Isi API key Google Picker dan Project number dari proyek Google yang sama.')
-    if (
-      create &&
-      !confirm(
-        'Buat satu dokumen keluarga terenkripsi dari seluruh buku pribadi perangkat ini? Bagikan hanya kepada pasangan yang kamu percaya.',
-      )
-    )
-      return
+    if (create && !confirm(t('confirmFamily'))) return
     const token = await authorize(client, family ? familyScope : undefined)
     if (!mounted.current) return
     localStorage.setItem(clientKey, client.trim())
@@ -84,11 +79,7 @@ export function DriveConnection({
         const book = linked.data.book
         if (
           !confirm(
-            'Buka buku keluarga berisi ' +
-              book.accounts.length +
-              ' rekening dan ' +
-              book.entries.length +
-              ' catatan? Buku pribadi lokal akan digantikan. Cadangkan dahulu jika perlu.',
+            t('confirmJoin', { accounts: book.accounts.length, entries: book.entries.length }),
           )
         )
           return
@@ -101,19 +92,19 @@ export function DriveConnection({
     setPassword('')
   }
   const buttonLabel = !ready
-    ? 'Muat login Google'
+    ? t('loadGoogle')
     : !family
-      ? 'Hubungkan dan sinkronkan'
+      ? t('connect')
       : local.family
-        ? 'Sambungkan kembali'
+        ? t('reconnect')
         : join
-          ? 'Pilih buku di Drive'
-          : 'Buat buku keluarga'
+          ? t('pickBook')
+          : t('createBook')
   return (
     <div className="drive-options">
       {!local.family && (
         <label>
-          Jenis sinkronisasi
+          {t('syncMode')}
           <select
             disabled={busy}
             value={family ? (join ? 'join' : 'create') : 'private'}
@@ -123,23 +114,23 @@ export function DriveConnection({
               setError('')
             }}
           >
-            <option value="private">Pribadi · satu akun Google</option>
-            <option value="create">Keluarga · buat buku baru</option>
-            <option value="join">Keluarga · gabung buku</option>
+            <option value="private">{t('privateMode')}</option>
+            <option value="create">{t('createMode')}</option>
+            <option value="join">{t('joinMode')}</option>
           </select>
         </label>
       )}
       <p>
         {!family
-          ? 'Untuk perangkat dengan akun Google yang sama. Gunakan frasa sandi yang sama di tiap perangkat.'
+          ? t('privateHint')
           : local.family
-            ? 'Gunakan akun Google yang diberi izin Editor dan frasa sandi keluarga.'
+            ? t('familyHint')
             : join
-              ? 'Gunakan Gmail sendiri dan frasa sandi keluarga. Pilih dokumen yang sama di semua perangkat. Cadangkan data lokal sebelum bergabung.'
-              : 'Buat hanya sekali dari perangkat utama. Seluruh buku pribadi akan menjadi buku keluarga. Isi frasa sandi bersama di atas.'}
+              ? t('joinHint')
+              : t('createHint')}
       </p>
       <label>
-        Google OAuth Client ID
+        {t('clientID')}
         <input
           disabled={busy}
           value={client}
@@ -150,43 +141,40 @@ export function DriveConnection({
       {family && join && !local.family && (
         <>
           <label>
-            Project number
+            {t('project')}
             <input
               inputMode="numeric"
               disabled={busy}
               value={project}
               onChange={(e) => setProject(e.target.value)}
-              placeholder="Nomor proyek Google Cloud"
+              placeholder={t('projectHint')}
             />
           </label>
           <label>
-            API key Google Picker
+            {t('pickerKey')}
             <input
               autoComplete="off"
               disabled={busy}
               value={key}
               onChange={(e) => setKey(e.target.value)}
-              placeholder="API key khusus browser"
+              placeholder={t('keyHint')}
             />
           </label>
         </>
       )}
-      <small>
-        Masukkan frasa sandi di bagian Cadangan dan impor. Jangan gunakan sandi Google atau client
-        secret.
-      </small>
+      <small>{t('secretHint')}</small>
       <div className="actions">
         <button className="primary" disabled={busy || hasImport} onClick={() => runAction(start)}>
           <Cloud />
-          {busy ? 'Memproses…' : buttonLabel}
+          {busy ? t('busy') : buttonLabel}
         </button>
       </div>
       {local.family && (
         <details>
-          <summary>Pengaturan tautan</summary>
-          <p>Untuk beralih buku, cadangkan JSON dan pastikan perubahan sudah tersinkron.</p>
+          <summary>{t('linkSettings')}</summary>
+          <p>{t('switchHint')}</p>
           <button className="secondary" disabled={busy} onClick={() => runAction(sync.detach)}>
-            Lepas tautan keluarga
+            {t('unlink')}
           </button>
         </details>
       )}

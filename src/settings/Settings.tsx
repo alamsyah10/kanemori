@@ -1,3 +1,5 @@
+import { LanguageSwitcher } from '../components/LanguageSwitcher'
+import { t, message } from '../i18n'
 import { errorMessage } from '../errors'
 import { useState } from 'react'
 import type { Local } from '../storage'
@@ -39,31 +41,23 @@ export function Settings({
   }
   return (
     <div className="tools">
+      <LanguageSwitcher />
       {error && (
         <div role="alert" className="notice">
-          {error}
+          {message(error)}
         </div>
       )}
-      <h3>{local.family ? 'Buku keluarga' : personal ? 'Data pribadi' : 'Data contoh'}</h3>
-      {local.family && !sync.drive && (
-        <div className="notice">
-          Perubahan hanya di perangkat ini. Isi frasa sandi, lalu sambungkan kembali di bagian
-          Google Drive.
-        </div>
-      )}
-      <p>
-        {personal
-          ? 'Catatan tersimpan di browser perangkat ini. Ekspor cadangan sebelum mengganti perangkat atau menghapus data situs.'
-          : 'Kamu sedang mencoba buku terpisah dengan angka fiktif. Mulai buku pribadi kosong atau impor Excel di bawah.'}
-      </p>
+      <h3>{local.family ? t('familyBook') : personal ? t('personalData') : t('demo')}</h3>
+      {local.family && !sync.drive && <div className="notice">{t('localOnly')}</div>}
+      <p>{personal ? t('personalHint') : t('demoHelp')}</p>
       <button className="secondary" onClick={change}>
-        {personal ? 'Buka data contoh' : 'Buka data pribadi'}
+        {personal ? t('openDemo') : t('openPersonal')}
       </button>
       <section className="rule">
-        <h3>Siklus gaji</h3>
+        <h3>{t('cycle')}</h3>
         <div className="row">
           <label>
-            Tanggal gajian
+            {t('payday')}
             <select value={day} onChange={(e) => setDay(+e.target.value)}>
               {Array.from({ length: 31 }, (_, i) => (
                 <option key={i}>{i + 1}</option>
@@ -75,7 +69,7 @@ export function Settings({
             disabled={day === local.book.payday}
             onClick={() => save({ ...local.book, payday: day })}
           >
-            Terapkan
+            {t('apply')}
           </button>
         </div>
       </section>
