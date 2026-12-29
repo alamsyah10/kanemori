@@ -108,6 +108,24 @@ test('Cloudflare Pages: the offline cache can serve a second navigation without 
   await expect(next.getByRole('heading', { name: 'Ringkasan keuangan' })).toBeVisible()
 })
 
+test('legal pages do not resolve to the cached app shell', async ({ page, context }) => {
+  await start(page)
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true)
+  const root = page.url()
+  const legal = await context.newPage()
+  for (const [path, title] of [
+    ['privacy.html', 'Privacy Policy'],
+    ['terms.html', 'Terms of Service'],
+  ]) {
+    await legal.goto(new URL(path, root).href)
+    await expect(legal).toHaveTitle(new RegExp(title))
+    await legal.reload()
+    await expect(legal).toHaveTitle(new RegExp(title))
+  }
+  await legal.goto(root)
+  await expect(legal.getByRole('heading', { name: 'Ringkasan keuangan' })).toBeVisible()
+})
+
 test('summary links purchases and plans to a budget on mobile and desktop', async ({ page: p }) => {
   await p.clock.setFixedTime(new Date('2026-12-25T09:00:00Z'))
   await p.setViewportSize({ width: 390, height: 844 })

@@ -68,7 +68,12 @@ self.addEventListener('message', event => {
 self.addEventListener('fetch', event => {
   const req = event.request
   if (req.method !== 'GET' || !req.url.startsWith(base)) return
-  const url = req.mode === 'navigate' ? base : req.url
+  // Only the app shell should resolve to the cached home page.
+  // Standalone pages must keep their own URL, including Pages redirects.
+  const navigation = req.mode === 'navigate'
+  const path = new URL(req.url).pathname
+  const home = path === new URL(base).pathname || path === new URL('index.html', base).pathname
+  const url = navigation && home ? base : req.url
   const current = urls.includes(url)
   if (!current && !url.startsWith(base + 'assets/')) return
   event.respondWith((async () => {

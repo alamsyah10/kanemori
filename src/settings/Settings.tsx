@@ -84,6 +84,17 @@ export function Settings({
           hasImport={!!incoming}
         />
       )}
+      <section className="rule">
+        <p>
+          <a href="./privacy.html" target="_blank" rel="noopener noreferrer">
+            Privacy Policy / Privasi / プライバシー
+          </a>
+          {' · '}
+          <a href="./terms.html" target="_blank" rel="noopener noreferrer">
+            Terms / Ketentuan / 利用規約
+          </a>
+        </p>
+      </section>
     </div>
   )
 }
