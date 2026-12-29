@@ -23,6 +23,7 @@ test('switch languages offline without changing the ledger, currency or open set
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('./')
+  await button(page, 'Coba demo').click()
   await expect(page.locator('h1')).toHaveText('Ringkasan keuangan')
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready

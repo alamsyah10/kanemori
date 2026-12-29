@@ -12,8 +12,7 @@ const login = (p: Page) => p.getByText('Muat login Google', { exact: true }).cli
 const pwd = (p: Page) => p.getByLabel('Frasa sandi untuk JSON atau Drive')
 const personal = async (p: Page) => {
   await p.goto('./')
-  await settings(p)
-  await p.getByText('Buka data pribadi', { exact: true }).click()
+  await p.getByRole('button', { name: 'Mulai sekarang' }).click()
 }
 async function fakeGoogle(p: Page, who: string, cloud: MockDocs) {
   p.on('dialog', (d) => d.accept())

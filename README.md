@@ -24,7 +24,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. The app starts with a separate sample ledger containing fictional transactions. No account, API key, or database service is required.
+Open the local URL printed by Vite. On the first visit, choose **Mulai sekarang** to open a personal ledger or **Coba demo** to try a separate ledger with fictional transactions. No account, API key, or database service is required.
 
 To try offline mode, build and serve the production app.
 
@@ -39,11 +39,13 @@ Open [http://127.0.0.1:4173](http://127.0.0.1:4173). A release archive that alre
 
 ## Using Kanemori
 
+Returning visitors go straight to their last ledger. Open **Pengaturan → Tentang Kanemori** or append `?welcome` to the app URL to revisit the public introduction without switching ledgers.
+
 Open **Pengaturan → Bahasa** to choose **Bahasa Indonesia**, **English** or **日本語**. The language applies immediately and stays in this browser, even offline. Each family member can use a different language. Dates and number separators follow the interface language. Amounts remain in whole yen. Account names, transaction names and notes appear as entered. The Excel template retains its Indonesian sheet names and values so existing imports still work.
 
 <img src="docs/phone.png" alt="Mobile dashboard with the transaction shortcut in the bottom navigation" width="270" align="right">
 
-1. Open **Data contoh** (sample data) and select **Buka data pribadi** (personal ledger).
+1. Select **Mulai sekarang**. If you are exploring the demo, open **Data contoh** and select **Buka data pribadi**.
 2. Under **Rekening saya → Kelola** (manage accounts), add each account with its balance immediately before the first recorded transaction.
 3. Set **Tanggal gajian** (payday) in settings. The default is the 25th, so a typical period runs from December 25 to January 24.
 4. Select **Catat transaksi**, or tap **+** on mobile. Choose **Masuk** for income, **Keluar** for expenses, **Transfer** to move funds, or **Alokasi** to reserve a budget.

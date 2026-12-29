@@ -86,6 +86,10 @@ export function Settings({
       )}
       <section className="rule">
         <p>
+          <a href="./?welcome" target="_blank" rel="noopener noreferrer">
+            {t('aboutKanemori')}
+          </a>
+          {' · '}
           <a href="./privacy.html" target="_blank" rel="noopener noreferrer">
             Privacy Policy / Privasi / プライバシー
           </a>
