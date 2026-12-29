@@ -14,6 +14,17 @@ class DB extends Dexie {
   }
 }
 const db = new DB()
+// Older releases opened the demo without saving a mode. Inspect keys only:
+// read() would create a ledger before the visitor had made a choice.
+export async function savedMode(): Promise<Mode | undefined> {
+  const preferred = localStorage.getItem('kanemori.mode')
+  if (preferred === 'personal' || preferred === 'demo') return preferred
+  if (!(await Dexie.exists(db.name))) return
+  const modes = await db.books.toCollection().primaryKeys()
+  if (modes.includes('demo')) return 'demo'
+  if (modes.includes('personal')) return 'personal'
+}
+
 export async function read(mode: Mode) {
   return db.transaction('rw', db.books, async () => {
     const saved = await db.books.get(mode)

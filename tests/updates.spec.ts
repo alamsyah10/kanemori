@@ -35,6 +35,8 @@ const test = base.extend<{ deploy: (partial?: boolean) => string }>({
     await once(server, 'listening')
     try {
       await page.goto('http://127.0.0.1:' + (server.address() as AddressInfo).port + '/')
+      await page.getByRole('button', { name: 'Coba demo' }).click()
+      await expect(page.locator('.summary')).toBeVisible()
       await page.waitForFunction(() => !!navigator.serviceWorker.controller)
       await use((partial = false) => {
         script = worker.replaceAll(id, next)

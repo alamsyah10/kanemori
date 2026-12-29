@@ -2,16 +2,36 @@ import { t, message } from './i18n'
 import { errorMessage } from './errors'
 import { createRoot } from 'react-dom/client'
 import { App } from './app/App'
-import { type Mode, read } from './storage'
+import { Landing } from './pages/Landing'
+import { type Mode, read, savedMode } from './storage'
 import './style.css'
 
+const root = createRoot(document.getElementById('root')!)
+const url = new URL(location.href)
+
+async function openBook(mode: Mode) {
+  if (!window.isSecureContext) throw Error('Gunakan localhost atau HTTPS untuk membuka Kanemori.')
+  const local = await read(mode)
+  if (localStorage.getItem('kanemori.mode') !== mode) localStorage.setItem('kanemori.mode', mode)
+  if (url.searchParams.has('welcome')) {
+    url.searchParams.delete('welcome')
+    history.replaceState(null, '', url)
+  }
+  root.render(<App initial={local} />)
+  window.scrollTo(0, 0)
+}
+
 async function start() {
-  const root = createRoot(document.getElementById('root')!)
+  // The public page and its legal links must also work with storage blocked.
+  const mode = url.searchParams.has('welcome')
+    ? undefined
+    : await savedMode().catch(() => undefined)
+  if (!mode) {
+    root.render(<Landing openBook={openBook} />)
+    return
+  }
   try {
-    if (!window.isSecureContext) throw Error('Gunakan localhost atau HTTPS untuk membuka Kanemori.')
-    const mode: Mode = localStorage.getItem('kanemori.mode') === 'personal' ? 'personal' : 'demo'
-    const local = await read(mode)
-    root.render(<App initial={local} />)
+    await openBook(mode)
   } catch (e) {
     root.render(
       <main>

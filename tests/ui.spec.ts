@@ -4,6 +4,7 @@ const close = (p: Page) => p.getByRole('button', { name: 'Tutup', exact: true })
 const save = (p: Page) => p.getByRole('button', { name: 'Simpan', exact: true }).click()
 async function start(p: Page) {
   await p.goto('./')
+  await p.getByRole('button', { name: 'Coba demo' }).click()
   await expect(p.getByRole('heading', { name: 'Ringkasan keuangan' })).toBeVisible()
   await p.evaluate(async () => {
     await navigator.serviceWorker.ready
@@ -102,7 +103,8 @@ test('Cloudflare Pages: the offline cache can serve a second navigation without 
 }) => {
   await start(page)
   const next = await context.newPage()
-  await start(next)
+  await next.goto('./')
+  await expect(next.locator('.summary')).toBeVisible()
   await context.setOffline(true)
   await next.reload()
   await expect(next.getByRole('heading', { name: 'Ringkasan keuangan' })).toBeVisible()
