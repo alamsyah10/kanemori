@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { Check } from 'lucide-react'
 import { type Book, today } from '../domain'
 import type { Screen } from './navigation'
@@ -5,19 +6,19 @@ import type { Screen } from './navigation'
 export function dialogTitle(screen: Screen, book: Book) {
   switch (screen.kind) {
     case 'account':
-      return screen.item ? 'Edit rekening' : 'Tambah rekening'
+      return screen.item ? t('editAccount') : t('addAccount')
     case 'accounts':
-      return 'Semua rekening'
+      return t('allAccounts')
     case 'entry':
       return book.entries.some((entry) => entry.id === screen.item.id)
-        ? 'Edit transaksi'
-        : 'Catat transaksi'
+        ? t('editEntry')
+        : t('addEntry')
     case 'period':
-      return 'Pilih periode'
+      return t('selectPeriod')
     case 'tools':
-      return 'Pengaturan dan data'
+      return t('tools')
     case 'detail':
-      return 'Perhitungan dana bebas'
+      return t('detail')
   }
 }
 
@@ -32,9 +33,9 @@ export function PeriodPicker({
 }) {
   return (
     <>
-      <p>Pilih tanggal dalam periode yang ingin kamu lihat.</p>
+      <p>{t('pickDate')}</p>
       <label>
-        Tanggal
+        {t('date')}
         <input
           type="date"
           defaultValue={anchor}
@@ -53,11 +54,11 @@ export function PeriodPicker({
             close()
           }}
         >
-          Periode saat ini
+          {t('currentPeriod')}
         </button>
         <button className="primary" onClick={close}>
           <Check />
-          Pilih
+          {t('choose')}
         </button>
       </footer>
     </>

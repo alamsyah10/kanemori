@@ -1,4 +1,4 @@
-import { yen } from '../domain'
+import { yen } from '../i18n/formatters'
 
 export function Amounts({ rows }: { rows: [string, number][] }) {
   return (

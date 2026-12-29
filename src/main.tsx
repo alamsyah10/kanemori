@@ -1,3 +1,4 @@
+import { t, message } from './i18n'
 import { errorMessage } from './errors'
 import { createRoot } from 'react-dom/client'
 import { App } from './app/App'
@@ -14,9 +15,9 @@ async function start() {
   } catch (e) {
     root.render(
       <main>
-        <h1>Kanemori tidak bisa dibuka</h1>
-        <p>{errorMessage(e)}</p>
-        <p>Pastikan penyimpanan situs aktif dan buka melalui HTTPS atau localhost.</p>
+        <h1>{t('unavailable')}</h1>
+        <p>{message(errorMessage(e))}</p>
+        <p>{t('storageHint')}</p>
       </main>,
     )
   }

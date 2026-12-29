@@ -1,3 +1,4 @@
+import { t, locale } from '../i18n'
 import { errorMessage } from '../errors'
 import { useEffect, useState, useRef } from 'react'
 import type { SyncProvider } from './provider'
@@ -58,7 +59,7 @@ export function useSync(local: Local, update: (l: Local) => void, paused: boolea
       }
       setStatus(
         'Tersinkron ' +
-          new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+          new Date().toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }),
       )
     } catch (e) {
       if (active.current === drive) {
@@ -90,10 +91,7 @@ export function useSync(local: Local, update: (l: Local) => void, paused: boolea
     }
   }, [drive, local, paused, conflicts, cycle])
   async function resolve(chosen: Snapshot) {
-    if (
-      !confirm('Gunakan versi ini di semua perangkat? Cadangkan versi lain dahulu jika diperlukan.')
-    )
-      return
+    if (!confirm(t('useVersion'))) return
     try {
       update(
         await commit(
@@ -118,12 +116,7 @@ export function useSync(local: Local, update: (l: Local) => void, paused: boolea
   }
   async function detach() {
     if (drive || busy.current || !local.family) return
-    if (
-      !confirm(
-        'Lepas tautan di perangkat ini? Data lokal tetap ada. Perubahan yang belum tersinkron tidak akan dikirim. Izin Google Drive tetap sama.',
-      )
-    )
-      return
+    if (!confirm(t('detach'))) return
     update(await commit({ ...local, family: undefined }, local.book))
     setStatus('Lokal')
   }

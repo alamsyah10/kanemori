@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 // Use the Drive file picker only when joining a shared book. The Google
 // Identity Services popup can then request the per-file scope.
 type View = {
@@ -66,14 +67,14 @@ export async function pickDocument(token: string, key: string, project: string) 
       .setMimeTypes('application/vnd.google-apps.document')
       .setMode(p.DocsViewMode.LIST)
       .setOwnedByMe(owner)
-    list.setLabel?.(owner ? 'Dokumen saya' : 'Dibagikan kepada saya')
+    list.setLabel?.(owner ? t('owned') : t('shared'))
     return list
   }
   let picker: ReturnType<Builder['build']> | undefined
   try {
     return await new Promise<string | undefined>((resolve, reject) => {
       picker = new p.PickerBuilder()
-        .setTitle('Pilih dokumen Kanemori • Keluarga')
+        .setTitle(t('picker'))
         .setDeveloperKey(key)
         .setAppId(project)
         .setOAuthToken(token)

@@ -1,3 +1,5 @@
+import { fmt } from '../i18n/formatters'
+import { t } from '../i18n'
 import { useState } from 'react'
 import { FileSpreadsheet, Download, Upload, LockKeyhole } from 'lucide-react'
 import { type Book, today, validate } from '../domain'
@@ -49,25 +51,22 @@ export function BackupSettings({
   }
   return (
     <section className="rule">
-      <h3>Cadangan dan impor</h3>
+      <h3>{t('backup')}</h3>
       <p>
-        Ekspor JSON terakhir: {last || 'belum ada'}.{' '}
-        {(!last || Date.now() - Date.parse(last) > 604800000) && 'Buat cadangan minggu ini.'}
+        {t('latestJson', { date: last ? fmt(last, true) : t('none') })}{' '}
+        {(!last || Date.now() - Date.parse(last) > 604800000) && t('backupWeek')}
       </p>
       <label>
-        Frasa sandi untuk JSON atau Drive
+        {t('passphrase')}
         <input
           type="password"
           autoComplete="off"
-          placeholder="Minimal 12 karakter untuk enkripsi"
+          placeholder={t('passHint')}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
       </label>
-      <p>
-        Kosongkan untuk JSON biasa. Excel selalu tanpa enkripsi. Simpan frasa sandi sendiri,
-        Kanemori tidak bisa memulihkannya.
-      </p>
+      <p>{t('passwordHint')}</p>
       <div className="actions">
         <button className="secondary" disabled={busy} onClick={() => runAction(backup)}>
           {password ? <LockKeyhole /> : <Download />}JSON
@@ -93,7 +92,7 @@ export function BackupSettings({
           onClick={() => document.getElementById('pick')?.click()}
         >
           <Upload />
-          Impor
+          {t('import')}
         </button>
       </div>
       <input
@@ -108,34 +107,27 @@ export function BackupSettings({
         }}
       />
       <p>
-        {local.family
-          ? 'Lepas tautan keluarga sebelum impor. '
-          : connected
-            ? 'Putuskan Drive sebelum impor. '
-            : ''}
-        Menerima JSON Kanemori, Excel Kanemori, atau Kalender Keuangan v2. Impor mengganti seluruh
-        buku pribadi di perangkat ini.
+        {local.family ? t('unlinkImport') + ' ' : connected ? t('disconnectImport') + ' ' : ''}
+        {t('importHelp')}
       </p>
       {incoming && (
         <div className="box">
-          <b>Pratinjau impor</b>
+          <b>{t('preview')}</b>
           <p>
-            {incoming.accounts.length} rekening, {incoming.entries.length} catatan. Hari gaji
-            tanggal {incoming.payday}.
+            {t('importSummary', {
+              accounts: incoming.accounts.length,
+              entries: incoming.entries.length,
+              day: incoming.payday,
+            })}
           </p>
           <button
             className="primary"
             disabled={busy || connected || !!local.family}
             onClick={() => {
-              if (
-                confirm(
-                  'Ganti seluruh data pribadi lokal dengan berkas ini? Pastikan kamu sudah mencadangkan data lama.',
-                )
-              )
-                runAction(() => apply(incoming))
+              if (confirm(t('confirmImport'))) runAction(() => apply(incoming))
             }}
           >
-            Ganti data pribadi
+            {t('replaceData')}
           </button>
         </div>
       )}

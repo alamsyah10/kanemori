@@ -1,14 +1,7 @@
+import { fmt, shortMonth, weekdays } from '../i18n/formatters'
+import { t, label } from '../i18n'
 import { useState } from 'react'
-import {
-  type Entry,
-  type Report,
-  type Range,
-  type Book,
-  addDays,
-  blank,
-  fmt,
-  today,
-} from '../domain'
+import { type Entry, type Report, type Range, type Book, addDays, blank, today } from '../domain'
 import { Panel } from '../components/Panel'
 import { EntryList } from '../transactions/EntryList'
 import { kinds } from '../transactions/entryKinds'
@@ -33,9 +26,9 @@ export function Calendar({
   )
   return (
     <div className="grid">
-      <Panel title="Kalender gajian">
+      <Panel title={t('periodCalendar')}>
         <div className="week">
-          {['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map((d) => (
+          {weekdays().map((d) => (
             <b key={d}>{d}</b>
           ))}
         </div>
@@ -50,7 +43,7 @@ export function Calendar({
                 onClick={() => pick(d)}
               >
                 {Number(d.slice(-2))}
-                {(d.endsWith('01') || d === range.start) && ' ' + fmt(d).split(' ')[1]}
+                {(d.endsWith('01') || d === range.start) && ' ' + shortMonth(d)}
                 <span>
                   {[...new Set(items.map((e) => e.kind))].map((k) => (
                     <i key={k} className={k} />
@@ -64,12 +57,12 @@ export function Calendar({
           {(Object.keys(kinds) as Entry['kind'][]).map((k) => (
             <span key={k}>
               <i className={k} />
-              {kinds[k]}
+              {label(kinds[k])}
             </span>
           ))}
         </div>
       </Panel>
-      <Panel title={fmt(picked, true)} link="Catat" action={() => edit(blank(picked))}>
+      <Panel title={fmt(picked, true)} link={t('record')} action={() => edit(blank(picked))}>
         <EntryList rows={report.rows.filter((e) => e.date === picked)} edit={edit} book={book} />
       </Panel>
     </div>

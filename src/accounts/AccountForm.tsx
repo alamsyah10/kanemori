@@ -1,3 +1,4 @@
+import { t, label } from '../i18n'
 import { useState } from 'react'
 import { type Account, type Book, id } from '../domain'
 import { FormActions } from '../components/FormActions'
@@ -28,29 +29,31 @@ export function AccountForm({
       }}
     >
       <label>
-        Nama rekening
+        {t('accountName')}
         <input
           autoFocus
           required
           maxLength={70}
           value={account.name}
-          placeholder="Misalnya Bank Utama"
+          placeholder={t('accountExample')}
           onChange={(e) => update({ name: e.target.value })}
         />
       </label>
       <label>
-        Jenis rekening
+        {t('accountType')}
         <select
           value={account.type}
           onChange={(e) => update({ type: e.target.value as Account['type'] })}
         >
           {['Bank', 'Dompet digital', 'Tunai', 'Tabungan', 'Kartu kredit'].map((x) => (
-            <option key={x}>{x}</option>
+            <option key={x} value={x}>
+              {label(x)}
+            </option>
           ))}
         </select>
       </label>
       <label>
-        Saldo awal (¥)
+        {t('opening')}
         <input
           required
           type="number"
@@ -59,29 +62,23 @@ export function AccountForm({
           onChange={(e) => update({ initial: Number(e.target.value) })}
         />
       </label>
-      <small>
-        Saldo sebelum transaksi pertama di aplikasi. Untuk utang kartu, gunakan angka negatif.
-      </small>
+      <small>{t('openingHint')}</small>
       <label className="check">
         <input
           type="checkbox"
           checked={account.saveRest}
           onChange={(e) => update({ saveRest: e.target.checked })}
         />
-        Simpan sisa sebagai tabungan pribadi
+        {t('saveRest')}
       </label>
-      <small>
-        Sisa positif setelah rencana dan alokasi rekening ini dikeluarkan dari dana bebas.
-      </small>
+      <small>{t('saveHint')}</small>
       <FormActions
         remove={
           value
             ? () => {
                 if (book.entries.some((e) => [e.account, e.to].includes(account.id)))
-                  return alert(
-                    'Rekening masih terhubung ke transaksi. Ubah transaksi terkait dahulu.',
-                  )
-                if (confirm('Hapus rekening ini?'))
+                  return alert(t('linkedAccount'))
+                if (confirm(t('deleteAccount')))
                   save({ ...book, accounts: book.accounts.filter((x) => x.id !== account.id) })
               }
             : undefined

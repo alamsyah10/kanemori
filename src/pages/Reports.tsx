@@ -1,3 +1,5 @@
+import { fmt, yen } from '../i18n/formatters'
+import { t } from '../i18n'
 import {
   type Entry,
   type Report,
@@ -5,8 +7,6 @@ import {
   type Book,
   period,
   overview,
-  fmt,
-  yen,
   sum,
   outgoing,
 } from '../domain'
@@ -29,31 +29,26 @@ export function Reports({
 }) {
   return (
     <div className="grid">
-      <Panel title="Pengeluaran per kategori">
+      <Panel title={t('byCategory')}>
         <SpendingChart report={report} details />
         <Amounts
           rows={[
-            ['Pemasukan selesai', report.income],
-            ['Pengeluaran selesai', report.spent],
-            ['Arus kas bersih', report.income - report.spent],
+            [t('incomePosted'), report.income],
+            [t('expensesPosted'), report.spent],
+            [t('net'), report.income - report.spent],
           ]}
         />
       </Panel>
       <BudgetPanel report={report} range={range} edit={edit} />
-      <Panel cls="wide" title="Proyeksi enam periode">
-        <p>
-          Estimasi mengikuti rencana yang sudah kamu catat. Sisa positif rekening tabungan dihitung
-          pada akhir setiap periode.
-        </p>
+      <Panel cls="wide" title={t('forecast')}>
+        <p>{t('forecastHint')}</p>
         <div className="table">
           <table>
             <thead>
               <tr>
-                {['Periode mulai', 'Masuk', 'Keluar + biaya', 'Sisa tabungan', 'Dana bebas'].map(
-                  (l) => (
-                    <th key={l}>{l}</th>
-                  ),
-                )}
+                {[t('starts'), t('income'), t('outFees'), t('savedBalance'), t('free')].map((l) => (
+                  <th key={l}>{l}</th>
+                ))}
               </tr>
             </thead>
             <tbody>
@@ -74,7 +69,7 @@ export function Reports({
           </table>
         </div>
       </Panel>
-      <Panel title="Perhitungan dana bebas" cls="wide">
+      <Panel title={t('detail')} cls="wide">
         <BalanceBreakdown report={report} />
       </Panel>
     </div>

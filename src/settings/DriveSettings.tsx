@@ -1,3 +1,4 @@
+import { t, message, locale } from '../i18n'
 import { CloudOff, RefreshCw } from 'lucide-react'
 import { download } from '../storage'
 import { DriveConnection, type ConnectionProps } from './DriveConnection'
@@ -7,15 +8,12 @@ type DriveProps = ConnectionProps & { error: string }
 export function DriveSettings({ local, sync, error, ...connection }: DriveProps) {
   return (
     <section className="rule">
-      <h3>Google Drive • opsional</h3>
-      <p role="status">{sync.status}</p>
+      <h3>{t('driveOptional')}</h3>
+      <p role="status">{message(sync.status)}</p>
       {local.family && (
         <div className="box">
-          <b>Kanemori • Keluarga</b>
-          <p>
-            Pemilik dapat membagikan dokumen ke Gmail pasangan sebagai Editor dengan akses umum
-            Dibatasi. Jangan edit isi dokumen langsung.
-          </p>
+          <b>{t('familyTitle')}</b>
+          <p>{t('sharing')}</p>
           <a
             href={
               'https://docs.google.com/document/d/' +
@@ -25,40 +23,37 @@ export function DriveSettings({ local, sync, error, ...connection }: DriveProps)
             target="_blank"
             rel="noreferrer"
           >
-            Buka dokumen untuk berbagi ↗
+            {t('openDoc')}
           </a>
         </div>
       )}
-      {error && <div className="notice">{error}</div>}
+      {error && <div className="notice">{message(error)}</div>}
       {sync.drive ? (
         <>
           <div className="actions">
             <button className="secondary" onClick={sync.sync}>
               <RefreshCw />
-              Sinkronkan
+              {t('sync')}
             </button>
             <button className="secondary" onClick={sync.disconnect}>
               <CloudOff />
-              Putuskan
+              {t('disconnect')}
             </button>
           </div>
           {sync.conflicts.length > 0 && (
             <div className="box">
-              <b>Pilih satu versi</b>
-              <p>
-                Pilihan ini berlaku untuk seluruh buku. Unduh JSON kedua versi sebelum memilih, lalu
-                catat ulang perubahan yang masih kurang. File unduhan ini tidak terenkripsi.
-              </p>
+              <b>{t('chooseVersion')}</b>
+              <p>{t('conflictHint')}</p>
               {sync.conflicts.map((v, i) => (
                 <div key={i}>
                   <p>
                     {v === local
-                      ? 'Perangkat ini'
+                      ? t('thisDevice')
                       : local.family
-                        ? 'Drive keluarga'
-                        : 'Versi ' + (i + 1)}{' '}
-                    • {new Date(v.updated).toLocaleString('id-ID')} • {v.book.entries.length}{' '}
-                    catatan
+                        ? t('familyDrive')
+                        : t('version') + ' ' + (i + 1)}{' '}
+                    • {new Date(v.updated).toLocaleString(locale())} •{' '}
+                    {t('entries', { n: v.book.entries.length })}
                   </p>
                   <div className="actions">
                     <button
@@ -67,10 +62,10 @@ export function DriveSettings({ local, sync, error, ...connection }: DriveProps)
                         download(new Blob([JSON.stringify(v.book)]), 'versi-' + i + '.json')
                       }
                     >
-                      Unduh
+                      {t('download')}
                     </button>
                     <button className="primary" onClick={() => sync.resolve(v)}>
-                      Pilih versi ini
+                      {t('chooseThis')}
                     </button>
                   </div>
                 </div>
@@ -81,10 +76,7 @@ export function DriveSettings({ local, sync, error, ...connection }: DriveProps)
       ) : (
         <DriveConnection {...connection} local={local} sync={sync} />
       )}
-      <small>
-        Drive menyimpan salinan terenkripsi. Sinkronisasi berjalan saat aplikasi terbuka dan sesi
-        aktif. Setelah dimuat ulang atau sesi berakhir, hubungkan kembali.
-      </small>
+      <small>{t('driveHint')}</small>
     </section>
   )
 }

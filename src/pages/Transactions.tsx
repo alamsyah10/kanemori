@@ -1,3 +1,4 @@
+import { t, label } from '../i18n'
 import { useState } from 'react'
 import { Search } from 'lucide-react'
 import type { Entry, Book, Report } from '../domain'
@@ -23,39 +24,42 @@ export function Transactions({
     (e) =>
       (!accountId || e.account === accountId || e.to === accountId) &&
       (!filter || filter === 'planned' || filter === e.kind || (filter === 'done' && e.done)) &&
-      [e.name, e.category, e.note].join(' ').toLowerCase().includes(search.toLowerCase()),
+      [e.name, e.category, label(e.category), e.note]
+        .join(' ')
+        .toLowerCase()
+        .includes(search.toLowerCase()),
   )
   return (
-    <Panel title={results.length + ' catatan'}>
+    <Panel title={t('entries', { n: results.length })}>
       <div className="filters">
         <div>
           <Search size={17} />
           <input
-            placeholder="Cari nama atau kategori"
+            placeholder={t('search')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
         <select
-          aria-label="Filter transaksi"
+          aria-label={t('filterEntries')}
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
         >
-          <option value="">Semua transaksi</option>
-          <option value="planned">Belum selesai</option>
-          <option value="done">Selesai</option>
+          <option value="">{t('allEntries')}</option>
+          <option value="planned">{t('pending')}</option>
+          <option value="done">{t('done')}</option>
           {Object.entries(kinds).map(([key, v]) => (
             <option key={key} value={key}>
-              {v}
+              {label(v)}
             </option>
           ))}
         </select>
         <select
-          aria-label="Filter rekening"
+          aria-label={t('filterAccounts')}
           value={accountId}
           onChange={(e) => setAccountId(e.target.value)}
         >
-          <option value="">Semua rekening</option>
+          <option value="">{t('allAccounts')}</option>
           {book.accounts.map((a) => (
             <option key={a.id} value={a.id}>
               {a.name}
@@ -63,9 +67,7 @@ export function Transactions({
           ))}
         </select>
       </div>
-      {filter === 'planned' && (
-        <p>Semua rencana terbuka hingga akhir periode, termasuk yang lewat tempo.</p>
-      )}
+      {filter === 'planned' && <p>{t('plansHint')}</p>}
       <EntryList rows={results} edit={edit} book={book} />
     </Panel>
   )

@@ -1,5 +1,7 @@
+import { fmt, yen } from '../i18n/formatters'
+import { t } from '../i18n'
 import { Eye, EyeOff, Info, ArrowRight } from 'lucide-react'
-import { type Book, type Report, type Range, fmt, yen } from '../domain'
+import { type Book, type Report, type Range } from '../domain'
 import type { Navigation } from '../app/navigation'
 import { AccountList } from '../accounts/AccountList'
 import { EntryList } from '../transactions/EntryList'
@@ -33,33 +35,30 @@ export function Dashboard({
         <section className="hero">
           <div className="scene">
             <div className="heroLabel">
-              Dana bebas
-              <button
-                aria-label={hidden ? 'Tampilkan nominal' : 'Sembunyikan nominal'}
-                onClick={onTogglePrivacy}
-              >
+              {t('free')}
+              <button aria-label={hidden ? t('show') : t('hide')} onClick={onTogglePrivacy}>
                 {hidden ? <EyeOff /> : <Eye />}
               </button>
             </div>
             <strong>{hidden ? '••••••' : yen(report.free)}</strong>
-            <div className="subtitle">Proyeksi hingga {fmt(range.end, true)}</div>
+            <div className="subtitle">{t('until', { date: fmt(range.end, true) })}</div>
             {report.expected > 0 && (
               <div className="expected">
-                Termasuk {hidden ? '••••' : yen(report.expected)} rencana masuk
+                {t('includes', { amount: hidden ? '••••' : yen(report.expected) })}
               </div>
             )}
             <button className="explain" onClick={() => open({ kind: 'detail' })}>
               <Info />
-              Rincian saldo
+              {t('breakdown')}
             </button>
           </div>
           <div className="summary">
             {(
               [
-                ['Total saldo', report.balance],
-                ['Tagihan', report.bills],
-                ['Sisa alokasi', report.allocationLeft],
-                ['Tabungan', report.savings],
+                [t('totalBalance'), report.balance],
+                [t('bills'), report.bills],
+                [t('remaining'), report.allocationLeft],
+                [t('savings'), report.savings],
               ] as [string, number][]
             ).map(([n, v]) => (
               <div key={n}>
@@ -70,9 +69,9 @@ export function Dashboard({
           </div>
         </section>
         <Panel
-          title="Rekening saya"
+          title={t('accounts')}
           cls="accounts"
-          link="Kelola"
+          link={t('manage')}
           action={() => open({ kind: 'accounts' })}
         >
           <AccountList
@@ -90,19 +89,19 @@ export function Dashboard({
           hidden={hidden}
         />
         <Panel
-          title="Rencana terdekat"
-          link="Lihat semua"
+          title={t('upcoming')}
+          link={t('viewAll')}
           action={() => visit('transactions', 'planned')}
         >
           <EntryList rows={report.plans.slice(0, 4)} book={book} edit={edit} agenda />
         </Panel>
-        <Panel title="Pengeluaran" link="Laporan" action={() => visit('reports')}>
+        <Panel title={t('spending')} link={t('reports')} action={() => visit('reports')}>
           <SpendingChart report={report} />
         </Panel>
         <Panel
           cls="wide"
-          title="Transaksi terbaru"
-          link="Lihat semua"
+          title={t('recent')}
+          link={t('viewAll')}
           action={() => visit('transactions')}
         >
           <EntryList
@@ -119,11 +118,11 @@ export function Dashboard({
       {demo && (
         <div className="welcome">
           <div>
-            <h3>Ini buku contoh</h3>
-            <p>Coba fitur di sini atau mulai dengan data pribadimu.</p>
+            <h3>{t('demoTitle')}</h3>
+            <p>{t('demoHint')}</p>
           </div>
           <button className="secondary" onClick={() => open({ kind: 'tools' })}>
-            Mulai atau impor <ArrowRight />
+            {t('startImport')} <ArrowRight />
           </button>
         </div>
       )}

@@ -1,16 +1,13 @@
+import { fmt, yen, shortMonth } from '../i18n/formatters'
+import { t, label } from '../i18n'
 import { Repeat2, ChevronRight } from 'lucide-react'
-import { type Entry, type Book, fmt, yen, today } from '../domain'
+import { type Entry, type Book, today } from '../domain'
 import { EmptyState } from '../components/Panel'
 import { symbols } from './entryKinds'
 
 type ListProps = { rows: Entry[]; book: Book; edit: (entry: Entry) => void; agenda?: boolean }
 export function EntryList({ rows, book, edit, agenda }: ListProps) {
-  if (!rows.length)
-    return (
-      <EmptyState>
-        {agenda ? 'Tidak ada rencana yang menunggu.' : 'Tidak ada catatan untuk ditampilkan.'}
-      </EmptyState>
-    )
+  if (!rows.length) return <EmptyState>{agenda ? t('emptyPlans') : t('emptyEntries')}</EmptyState>
   const account = (id: string) => book.accounts.find((a) => a.id === id)?.name
   return (
     <div>
@@ -23,7 +20,7 @@ export function EntryList({ rows, book, edit, agenda }: ListProps) {
             {agenda ? (
               <span className={'dateTile ' + (over ? 'over' : '')}>
                 <b>{Number(entry.date.slice(-2))}</b>
-                {fmt(entry.date).split(' ')[1]}
+                {shortMonth(entry.date)}
               </span>
             ) : (
               <span className={'tile ' + entry.kind}>
@@ -35,13 +32,13 @@ export function EntryList({ rows, book, edit, agenda }: ListProps) {
               {entry.series && <Repeat2 size={13} />}
               <small>
                 {!agenda && fmt(entry.date) + ' · '}
-                {account(entry.account) || entry.category}
+                {account(entry.account) || label(entry.category)}
                 {entry.dueDate &&
                   entry.dueDate !== entry.date &&
-                  ' · Jatuh tempo ' + fmt(entry.dueDate, true)}
+                  ' · ' + t('due', { date: fmt(entry.dueDate, true) })}
                 {transfer && ' → ' + account(entry.to)}
-                {over ? ' · Lewat tempo' : ''}
-                {entry.fee > 0 ? ' · Biaya ' + yen(entry.fee) : ''}
+                {over ? ' · ' + t('overdue') : ''}
+                {entry.fee > 0 ? ' · ' + t('fee') + ' ' + yen(entry.fee) : ''}
               </small>
             </span>
             <span className={'cash ' + entry.kind}>
@@ -49,7 +46,7 @@ export function EntryList({ rows, book, edit, agenda }: ListProps) {
               {yen(entry.amount)}
               {!agenda && (
                 <small>
-                  {entry.kind === 'budget' ? 'Alokasi' : entry.done ? 'Selesai' : 'Rencana'}
+                  {entry.kind === 'budget' ? t('budget') : entry.done ? t('done') : t('planned')}
                 </small>
               )}
             </span>

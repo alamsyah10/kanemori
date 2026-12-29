@@ -1,3 +1,4 @@
+import { t as translate } from './i18n'
 import { strFromU8, unzipSync } from 'fflate'
 import { blank, empty, id, validate, type Book, type Entry } from './domain'
 const dateOf = (v: string) =>
@@ -64,7 +65,7 @@ export async function fromExcel(file: File) {
   )
   function tab(name: string) {
     const path = tabs.get(name)
-    if (!path) throw Error('Tab ' + name + ' tidak ditemukan.')
+    if (!path) throw Error(translate('missingSheet', { name }))
     const doc = xml(path.startsWith('/') ? path.slice(1) : 'xl/' + path)
     const cells = new Map<string, string>()
     let end = 0
@@ -141,7 +142,7 @@ export async function fromExcel(file: File) {
   function find(name: string) {
     if (!name) return ''
     const a = b.accounts.find((a) => a.name === name)
-    if (!a) throw Error('Nama rekening tidak dikenal: ' + name)
+    if (!a) throw Error(translate('badAccount', { name }))
     return a.id
   }
   for (let i = 11; i <= t.end; i++) {
@@ -157,7 +158,7 @@ export async function fromExcel(file: File) {
       (!income && !expense) ||
       (Number(income) && Number(expense))
     )
-      throw Error('Periksa Transaksi baris ' + i)
+      throw Error(translate('badRow', { sheet: 'Transaksi', n: i }))
     b.entries.push({
       ...blank(
         dateOf(t.get('B' + i)),
@@ -174,7 +175,7 @@ export async function fromExcel(file: File) {
   for (let i = 21; i <= s.end; i++) {
     if (!s.get('B' + i) && !s.get('E' + i)) continue
     if (!s.get('B' + i) || !s.get('E' + i) || !['Selesai', 'Rencana'].includes(s.get('F' + i)))
-      throw Error('Periksa Saldo baris ' + i)
+      throw Error(translate('badRow', { sheet: 'Saldo', n: i }))
     b.entries.push({
       ...blank(dateOf(s.get('B' + i)), 'transfer'),
       account: find(s.get('C' + i)),

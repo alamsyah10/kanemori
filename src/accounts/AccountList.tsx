@@ -1,5 +1,7 @@
+import { yen } from '../i18n/formatters'
+import { t, label } from '../i18n'
 import { Landmark, Wallet, Banknote, CreditCard, PiggyBank, ChevronRight, Plus } from 'lucide-react'
-import { type Account, type Report, yen } from '../domain'
+import { type Account, type Report } from '../domain'
 
 const accountIcon = (a: Account) =>
   a.type === 'Dompet digital'
@@ -33,7 +35,7 @@ export function AccountList({
             </span>
             <span className="fill">
               {a.name}
-              <small>{a.saveRest ? 'Sisa ditabung' : a.type}</small>
+              <small>{a.saveRest ? t('savedRest') : label(a.type)}</small>
             </span>
             <strong className={a.balance < 0 ? 'negative' : ''}>{yen(a.balance)}</strong>
             <ChevronRight size={16} />
@@ -43,12 +45,12 @@ export function AccountList({
       {(!report.accounts.length || full) && (
         <button className="secondary add" onClick={() => onEdit()}>
           <Plus />
-          Tambah rekening
+          {t('addAccount')}
         </button>
       )}
       {report.accounts.length > 3 && !full && (
         <button className="link" onClick={onShowAll}>
-          +{report.accounts.length - 3} rekening lainnya
+          {t('moreAccounts', { n: report.accounts.length - 3 })}
         </button>
       )}
     </>
