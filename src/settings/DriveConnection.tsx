@@ -129,40 +129,53 @@ export function DriveConnection({
               ? t('joinHint')
               : t('createHint')}
       </p>
-      <label>
-        {t('clientID')}
-        <input
-          disabled={busy}
-          value={client}
-          onChange={(e) => setClient(e.target.value)}
-          placeholder="….apps.googleusercontent.com"
-        />
-      </label>
-      {family && join && !local.family && (
-        <>
-          <label>
-            {t('project')}
-            <input
-              inputMode="numeric"
-              disabled={busy}
-              value={project}
-              onChange={(e) => setProject(e.target.value)}
-              placeholder={t('projectHint')}
-            />
-          </label>
-          <label>
-            {t('pickerKey')}
-            <input
-              autoComplete="off"
-              disabled={busy}
-              value={key}
-              onChange={(e) => setKey(e.target.value)}
-              placeholder={t('keyHint')}
-            />
-          </label>
-        </>
-      )}
-      <small>{t('secretHint')}</small>
+      <details
+        key={family && join && !local.family ? 'join' : 'connect'}
+        open={
+          !import.meta.env.VITE_GOOGLE_CLIENT_ID?.endsWith('.apps.googleusercontent.com') ||
+          (family &&
+            join &&
+            !local.family &&
+            (!import.meta.env.VITE_GOOGLE_PICKER_KEY ||
+              !/^\d+$/.test(import.meta.env.VITE_GOOGLE_PROJECT_NUMBER || '')))
+        }
+      >
+        <summary>{t('clientID')}</summary>
+        <label>
+          {t('clientID')}
+          <input
+            disabled={busy}
+            value={client}
+            onChange={(e) => setClient(e.target.value)}
+            placeholder="….apps.googleusercontent.com"
+          />
+        </label>
+        {family && join && !local.family && (
+          <>
+            <label>
+              {t('project')}
+              <input
+                inputMode="numeric"
+                disabled={busy}
+                value={project}
+                onChange={(e) => setProject(e.target.value)}
+                placeholder={t('projectHint')}
+              />
+            </label>
+            <label>
+              {t('pickerKey')}
+              <input
+                autoComplete="off"
+                disabled={busy}
+                value={key}
+                onChange={(e) => setKey(e.target.value)}
+                placeholder={t('keyHint')}
+              />
+            </label>
+          </>
+        )}
+        <small>{t('secretHint')}</small>
+      </details>
       <div className="actions">
         <button className="primary" disabled={busy || hasImport} onClick={() => runAction(start)}>
           <Cloud />
