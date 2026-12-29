@@ -1,9 +1,19 @@
 import { useState } from 'react'
 import { Check } from 'lucide-react'
-import { type Book, type Entry, blank, period, inside, today, yen, categories } from '../domain'
+import {
+  type Book,
+  type Entry,
+  blank,
+  period,
+  inside,
+  today,
+  yen,
+  categories,
+  fmt,
+} from '../domain'
 import { FormActions } from '../components/FormActions'
 import { kinds, symbols } from './entryKinds'
-import { removeEntry, saveEntry } from './editEntries'
+import { removeEntry, saveEntry, changeStatus } from './editEntries'
 
 export function EntryForm({
   value,
@@ -23,10 +33,20 @@ export function EntryForm({
   const patch = (x: Partial<Entry>) => setDraft((prev) => ({ ...prev, ...x }))
   const transfer = draft.kind === 'transfer',
     budget = draft.kind === 'budget'
-  const range = period(draft.date || today(), book.payday)
+  const range = period(draft.dueDate || draft.date || today(), book.payday)
   const allocations = book.entries.filter(
     (t) => t.kind === 'budget' && inside(t, range) && t.id !== draft.id,
   )
+  const funding = book.entries.find((e) => e.kind === 'budget' && e.id === draft.budgetId)
+  if (funding && !allocations.includes(funding)) allocations.push(funding)
+  const remaining = funding
+    ? funding.amount -
+      book.entries.reduce(
+        (total, e) => (e.budgetId === funding.id && e.id !== draft.id ? total + e.amount : total),
+        0,
+      ) -
+      draft.amount
+    : 0
   const options = book.accounts.map((a) => (
     <option key={a.id} value={a.id}>
       {a.name}
@@ -58,7 +78,7 @@ export function EntryForm({
               className={draft.kind === k ? 'on' : ''}
               onClick={() => {
                 if (k !== draft.kind) {
-                  patch({
+                  setDraft({
                     ...blank(draft.date, k),
                     id: draft.id,
                     account: draft.account,
@@ -89,13 +109,7 @@ export function EntryForm({
             <button
               className="secondary"
               type="button"
-              onClick={() =>
-                patch({
-                  done: true,
-                  date: today(),
-                  budgetId: inside({ ...draft, date: today() }, range) ? draft.budgetId : '',
-                })
-              }
+              onClick={() => setDraft(changeStatus(draft, original, true, today()))}
             >
               <Check />
               Tandai selesai hari ini
@@ -134,7 +148,7 @@ export function EntryForm({
           </label>
           <div className="pair">
             <label>
-              Tanggal
+              {draft.dueDate ? 'Tanggal pembayaran' : 'Tanggal'}
               <input
                 type="date"
                 required
@@ -144,11 +158,7 @@ export function EntryForm({
                 onChange={(x) =>
                   patch({
                     date: x.target.value,
-                    done: draft.done && x.target.value <= today(),
-                    budgetId:
-                      x.target.value >= range.start && x.target.value <= range.end
-                        ? draft.budgetId
-                        : '',
+                    done: draft.done && (!!draft.dueDate || x.target.value <= today()),
                   })
                 }
               />
@@ -158,7 +168,9 @@ export function EntryForm({
                 Status
                 <select
                   value={draft.done ? 'yes' : 'no'}
-                  onChange={(x) => patch({ done: x.target.value === 'yes' })}
+                  onChange={(x) =>
+                    setDraft(changeStatus(draft, original, x.target.value === 'yes'))
+                  }
                 >
                   <option value="no">Rencana</option>
                   <option value="yes">Selesai</option>
@@ -235,6 +247,19 @@ export function EntryForm({
                 ))}
               </select>
             </label>
+          )}
+          {draft.dueDate && (
+            <div className="box" role="status">
+              <b>Jatuh tempo {fmt(draft.dueDate, true)}</b>
+              {draft.date && <p>Pembayaran dicatat pada {fmt(draft.date, true)}.</p>}
+              {funding && (
+                <small>
+                  {funding.name} · {fmt(funding.date, true)} ·{' '}
+                  {remaining < 0 ? 'Melebihi ' : 'Sisa '}
+                  {yen(Math.abs(remaining))}
+                </small>
+              )}
+            </div>
           )}
           {budget && (
             <small>

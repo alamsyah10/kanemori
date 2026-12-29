@@ -52,6 +52,8 @@ const account = z.object({
 const entry = z.object({
   id: text,
   date: z.iso.date(),
+  // For a settled bill date is the posting date. Older entries have no due date.
+  dueDate: z.iso.date().optional(),
   name: text,
   kind: z.enum(['expense', 'income', 'transfer', 'budget']),
   amount: money,
@@ -114,16 +116,19 @@ export function validate(input: unknown): Book {
     if (e.kind !== 'transfer' && (e.fee || e.to))
       throw Error('Biaya transfer hanya berlaku untuk transfer.')
     if (e.kind === 'budget' && e.done) throw Error('Catat pemakaian alokasi sebagai pengeluaran.')
+    if (e.dueDate && (e.kind !== 'expense' || !e.done))
+      throw Error('Tanggal jatuh tempo hanya berlaku untuk tagihan yang sudah dibayar.')
     if (e.budgetId) {
       const target = items.get(e.budgetId)
       if (
         !target ||
         target.kind !== 'budget' ||
         e.kind !== 'expense' ||
-        !inside(e, period(target.date, b.payday))
+        !inside({ ...e, date: e.dueDate ?? e.date }, period(target.date, b.payday)) ||
+        e.date < period(target.date, b.payday).start
       )
         throw Error(
-          'Pengeluaran dan alokasinya harus dalam satu periode. Lepaskan kaitan alokasi terlebih dahulu.',
+          'Pilih alokasi dari periode jatuh tempo. Pembayaran tidak boleh mendahului periode alokasi.',
         )
     }
   }
@@ -162,15 +167,21 @@ export function overview(b: Book, p: Range) {
   const all = b.entries.filter((e) => e.date <= p.end)
   const rows = all.filter((e) => inside(e, p)).sort((a, b) => b.date.localeCompare(a.date))
   const posted = all.filter((e) => e.done)
+  // For an earlier report, keep the bill reserved until cash actually leaves.
+  // These historical reservations must not appear as actionable unpaid bills.
+  const settledLater = b.entries.filter((e) => e.dueDate && e.dueDate <= p.end && e.date > p.end)
   const plans = all
     .filter((e) => !e.done && e.kind !== 'budget')
     .sort((a, b) => a.date.localeCompare(b.date))
+  const commitments = [...plans, ...settledLater].sort((a, b) =>
+    (a.dueDate ?? a.date).localeCompare(b.dueDate ?? b.date),
+  )
   // Linked purchases release the same amount from their envelope. Unspent allocations carry forward until edited.
   const linked = new Map<string, { paid: number; planned: number }>()
-  for (const e of all) {
+  for (const e of [...all, ...settledLater]) {
     if (!e.budgetId) continue
     const totals = linked.get(e.budgetId) ?? { paid: 0, planned: 0 }
-    if (e.done) totals.paid += e.amount
+    if (e.done && e.date <= p.end) totals.paid += e.amount
     else totals.planned += e.amount
     linked.set(e.budgetId, totals)
   }
@@ -184,19 +195,20 @@ export function overview(b: Book, p: Range) {
   const accounts = b.accounts.map((a) => {
     const balance = a.initial + sum(posted, (e) => delta(e, a.id))
     const pending =
-      sum(plans, (e) => delta(e, a.id)) - sum(budgets, (e) => (e.account === a.id ? e.left : 0))
+      sum(commitments, (e) => delta(e, a.id)) -
+      sum(budgets, (e) => (e.account === a.id ? e.left : 0))
     const ending = balance + pending
     let running = balance,
       short = ''
-    for (const e of plans) {
+    for (const e of commitments) {
       running += delta(e, a.id)
-      if (running < 0 && !short && delta(e, a.id) < 0) short = e.date
+      if (running < 0 && !short && delta(e, a.id) < 0) short = e.dueDate ?? e.date
     }
     return { ...a, balance, ending, short, saved: a.saveRest ? Math.max(0, ending) : 0 }
   })
   const balance = sum(accounts, (a) => a.balance)
   const expected = sum(plans, (e) => (e.kind === 'income' ? e.amount : 0))
-  const bills = sum(plans, outgoing)
+  const bills = sum(commitments, outgoing)
   const allocationLeft = sum(budgets, (e) => e.left)
   const reserved = bills + allocationLeft
   const savings = sum(accounts, (a) => a.saved)
