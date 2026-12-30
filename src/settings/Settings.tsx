@@ -20,9 +20,11 @@ export function Settings({
   save,
   sync,
   setup,
+  invitedId,
   close,
 }: {
   setup?: FamilySetup
+  invitedId?: string
   close: () => void
   local: Local
   apply: (b: Book) => Promise<void>
@@ -50,7 +52,7 @@ export function Settings({
     }
   }
   const drive = personal && (
-    <DriveSettings {...{ local, sync, busy, runAction, setup }} hasImport={!!incoming} />
+    <DriveSettings {...{ local, sync, busy, runAction, setup, invitedId }} hasImport={!!incoming} />
   )
   if (setup) {
     return (

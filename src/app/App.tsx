@@ -1,3 +1,4 @@
+import { readInvitation } from '../sync/invitation'
 import { fmt } from '../i18n/formatters'
 import { useTranslation } from 'react-i18next'
 import { t, message } from '../i18n'
@@ -47,16 +48,33 @@ export function App({ initial }: { initial: Local }) {
     setFilter(initialFilter)
     window.scrollTo(0, 0)
   }
+  useEffect(() => {
+    warn('')
+  }, [screen])
   const tools = () => open({ kind: 'tools' })
+  useEffect(() => {
+    function followInvitation() {
+      const invitedId = readInvitation(location.hash)
+      if (invitedId === undefined) return
+      history.replaceState(history.state, '', location.pathname + location.search)
+      if (!invitedId) return warn(t('badInvitation'))
+      if (screen || demo || (sync.drive && !local.family)) return warn(t('inviteBusy'))
+      if (local.family) {
+        if (local.family.documentId !== invitedId) return warn(t('otherFamily'))
+        return open({ kind: 'tools' })
+      }
+      open({ kind: 'tools', setup: 'join', invitedId })
+    }
+    followInvitation()
+    window.addEventListener('hashchange', followInvitation)
+    return () => window.removeEventListener('hashchange', followInvitation)
+  }, [screen, demo, local.family, sync.drive])
   useEffect(() => {
     if (toast) {
       const timer = setTimeout(() => show(''), 2800)
       return () => clearTimeout(timer)
     }
   }, [toast])
-  useEffect(() => {
-    warn('')
-  }, [screen])
   async function switchMode() {
     try {
       const next = await read(demo ? 'personal' : 'demo')
@@ -198,6 +216,7 @@ export function App({ initial }: { initial: Local }) {
             <Settings
               {...{ local, sync, apply, save, close }}
               setup={screen.setup}
+              invitedId={screen.invitedId}
               change={switchMode}
             />
           )}

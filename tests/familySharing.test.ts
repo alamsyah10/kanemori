@@ -42,6 +42,7 @@ it('rejects invalid addresses, non-owners, restricted owners and expired session
   expect(mock).toHaveBeenCalledTimes(3)
 })
 it('serializes permission changes and never retries an ambiguous write', async () => {
+  vi.stubGlobal('location', { href: 'https://app.example.org/kanemori/?welcome#old' })
   const mock = respond(owner, { permissions: [] }, new TypeError('network'))
   const api = session()
   const first = api.invite('member@example.org', signal)

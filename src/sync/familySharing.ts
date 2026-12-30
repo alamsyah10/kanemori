@@ -1,3 +1,5 @@
+import { invitationURL } from './invitation'
+import { t } from '../i18n'
 import { z } from 'zod'
 
 const permission = z.object({
@@ -104,7 +106,11 @@ export class FamilySharing {
     await this.change(signal, async (members) => {
       if (members.some((m) => m.emailAddress?.toLowerCase() === email.toLowerCase()))
         throw new SharingError('existingAccess')
-      return this.request('/permissions?sendNotificationEmail=true', signal, {
+      const params = new URLSearchParams({
+        sendNotificationEmail: 'true',
+        emailMessage: t('inviteMail') + '\n' + invitationURL(location.href, this.documentId),
+      })
+      return this.request('/permissions?' + params, signal, {
         method: 'POST',
         body: JSON.stringify({ type: 'user', role: 'writer', emailAddress: email }),
       })

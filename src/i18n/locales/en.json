@@ -230,7 +230,7 @@
   "driveOptional": "Google Drive • Optional",
   "familyTitle": "Kanemori • Family",
   "sharing": "Reconnect to invite someone. The owner can also share from Google Drive. Keep general access Restricted.",
-  "sharePhrase": "Share the family passphrase privately, separately from the invitation. Ask the recipient to choose “Join a family ledger” in Kanemori.",
+  "sharePhrase": "Share the passphrase privately, separately from the invitation. If the email omits the link, send a copy of the link to the member.",
   "joinedFamily": "Your family ledger is linked. You can now record transactions together in Kanemori.",
   "openDoc": "Open document to share ↗",
   "sync": "Sync now",
@@ -356,5 +356,17 @@
   "sharingDenied": "Drive denied access. Check the owner account and document sharing rules.",
   "sharingFailed": "Could not load access details. Check your connection and try again.",
   "sharingUncertain": "Change not confirmed. Check access in Drive before trying again.",
-  "sharingBusy": "Wait for the previous access change to finish."
+  "sharingBusy": "Wait for the previous access change to finish.",
+  "inviteMail": "Open this link to join in Kanemori. Use the invited account and ask the owner for the passphrase separately. Do not edit the Google document directly.",
+  "copyJoin": "Copy invitation link",
+  "copyManually": "Copy this link manually",
+  "linkHint": "The link opens the guide. First grant Editor access by email.",
+  "copiedJoin": "Link copied. Only accounts with Editor access can join.",
+  "badInvitation": "Invalid invitation. Ask the owner for a new Kanemori link.",
+  "inviteBusy": "Finish your current task and reopen the link from a personal ledger with Drive disconnected.",
+  "otherFamily": "This device is linked to another family ledger. Your ledger is unchanged. Review link settings before switching.",
+  "invitationTitle": "You’re invited to a family ledger",
+  "invitationStep": "Select the invited ledger in Google and review it. If it is missing, check your account or ask for Editor access.",
+  "acceptInvite": "Continue with Google",
+  "wrongInviteFile": "This document does not match the invitation. Select the invited ledger."
 }

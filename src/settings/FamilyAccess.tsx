@@ -1,9 +1,38 @@
+import { invitationURL } from '../sync/invitation'
 import { useEffect, useRef, useState } from 'react'
-import { UserPlus } from 'lucide-react'
+import { Link2, UserPlus } from 'lucide-react'
 import { t } from '../i18n'
 import { type FamilySharing, type Member, SharingError } from '../sync/familySharing'
 
 type Props = { sharing: FamilySharing; ready: boolean }
+
+function InvitationLink({ documentId }: { documentId: string }) {
+  const [state, setState] = useState<'copied' | 'manual'>()
+  const link = invitationURL(location.href, documentId)
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(link)
+      setState('copied')
+    } catch {
+      setState('manual')
+    }
+  }
+  return (
+    <>
+      <button type="button" className="secondary" onClick={copy}>
+        <Link2 aria-hidden="true" />
+        {t('copyJoin')}
+      </button>
+      {state === 'manual' && (
+        <label>
+          {t('copyManually')}
+          <input readOnly value={link} onFocus={(e) => e.target.select()} />
+        </label>
+      )}
+      <small aria-live="polite">{state === 'copied' ? t('copiedJoin') : t('linkHint')}</small>
+    </>
+  )
+}
 
 export function FamilyAccess({ sharing, ready }: Props) {
   const [members, setMembers] = useState<Member[] | null>()
@@ -101,6 +130,7 @@ export function FamilyAccess({ sharing, ready }: Props) {
           {feedback}
         </div>
       )}
+      {members && <InvitationLink documentId={sharing.documentId} />}
       {error && <div role="alert">{error}</div>}
       {!busy && members === undefined && (
         <button className="secondary" onClick={() => void refresh()}>

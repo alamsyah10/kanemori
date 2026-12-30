@@ -1,3 +1,4 @@
+import { readInvitation } from './sync/invitation'
 import { t, message } from './i18n'
 import { errorMessage } from './errors'
 import { createRoot } from 'react-dom/client'
@@ -23,9 +24,11 @@ async function openBook(mode: Mode) {
 
 async function start() {
   // The public page and its legal links must also work with storage blocked.
-  const mode = url.searchParams.has('welcome')
+  const invited = !url.searchParams.has('welcome') && readInvitation(location.hash) !== undefined
+  const previous = url.searchParams.has('welcome')
     ? undefined
     : await savedMode().catch(() => undefined)
+  const mode = previous ?? (invited ? 'personal' : undefined)
   if (!mode) {
     root.render(<Landing openBook={openBook} />)
     return

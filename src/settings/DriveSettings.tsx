@@ -20,7 +20,13 @@ export function DriveSettings({ local, sync, ...connection }: ConnectionProps) {
     <section className={connection.setup ? 'family-setup' : 'rule'}>
       {!connection.setup && <h3>{t('driveOptional')}</h3>}
       {connection.setup && !local.family && (
-        <h3>{connection.setup === 'create' ? t('createBook') : t('joinBook')}</h3>
+        <h3>
+          {connection.invitedId
+            ? t('invitationTitle')
+            : connection.setup === 'create'
+              ? t('createBook')
+              : t('joinBook')}
+        </h3>
       )}
       {(!connection.setup || local.family) && (
         <p

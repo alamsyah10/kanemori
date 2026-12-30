@@ -37,15 +37,15 @@ async function fakeGoogle(p: Page, who: string, cloud: MockDocs, accept = true) 
       body: `window.gapi={load(name,{callback}){
        window.google.picker={
          DocsViewMode:{LIST:'list'},Action:{PICKED:'picked',CANCEL:'cancel'},
-         DocsView:class{setLabel(){return this} setMode(){return this} setMimeTypes(){return this} setOwnedByMe(){return this}},
+         DocsView:class{setFileIds(ids){this.ids=ids;return this} setLabel(){return this} setMode(){return this} setMimeTypes(){return this} setOwnedByMe(){return this}},
          PickerBuilder:class{
            setTitle(){return this} setDeveloperKey(v){if(v!==${JSON.stringify(testKey)})throw Error('key');return this}
            setAppId(v){if(v!==${JSON.stringify(testProject)})throw Error('project');return this}
            setOAuthToken(v){if(v!=='${who}')throw Error('token');return this}
-           setCallback(fn){this.cb=fn;return this} addView(){return this}
+           setCallback(fn){this.cb=fn;return this} addView(v){this.ids=v.ids;return this}
            build(){return {setVisible:()=>{
              const btn=document.createElement('button')
-             btn.innerText='Mock Picker'
+             btn.innerText=this.ids?'Invited '+this.ids:'Mock Picker'
              btn.onclick=()=>{btn.remove();this.cb({action:'picked',docs:[{id:'${fileId}'}]})}
              document.body.append(btn)
            }}}
@@ -285,7 +285,63 @@ test('owner confirms a single Editor invitation without sending the ledger or pa
   expect(url.pathname).toBe('/drive/v3/files/' + fileId + '/permissions')
   expect(url.searchParams.get('sendNotificationEmail')).toBe('true')
   expect(writes[0].body).toEqual({ type: 'user', role: 'writer', emailAddress: address })
-  expect(decodeURIComponent(writes[0].url)).not.toContain(pass)
+  const note = url.searchParams.get('emailMessage')!
+  expect(note).toContain(page.url() + '#join=' + fileId)
+  expect(note).not.toContain(address)
+  expect(note).not.toContain(pass)
+  expect(note).not.toContain('owner-token')
   expect(cloud.writes).toBe(1)
   expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(address)
+})
+
+test('an invitation opens directly, restricts Picker and leaves another family alone', async ({
+  browser,
+  page: owner,
+}) => {
+  test.setTimeout(65000)
+  const cloud = new MockDocs()
+  const phone = await browser.newPage({ viewport: { width: 320, height: 740 } })
+  try {
+    await fakeGoogle(owner, 'owner-token', cloud)
+    const dialog = await createEmptyFamily(owner)
+    await owner.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }))
+    await dialog.getByRole('button', { name: 'Salin tautan undangan' }).click()
+    const link = await dialog.getByLabel('Salin tautan ini secara manual').inputValue()
+    expect(link).toBe(owner.url() + '#join=' + fileId)
+    await fakeGoogle(phone, 'spouse-token', cloud)
+    await phone.goto(link)
+    await expect(phone.getByText('Kamu diundang ke buku keluarga')).toBeVisible()
+    await expect(phone).toHaveURL(owner.url())
+    expect([...cloud.tokens]).toEqual(['Bearer owner-token'])
+    await configure(phone, true)
+    await pwd(phone).fill(pass)
+    await phone.getByRole('button', { name: 'Lanjutkan dengan Google' }).click()
+    await phone.getByText('Invited ' + fileId, { exact: true }).click()
+    await synced(phone)
+    await close(phone)
+    await phone.goto(owner.url() + '#join=other-abcdef012345')
+    await expect(phone.getByText(/Perangkat ini terhubung ke buku keluarga lain/)).toBeVisible()
+    await expect(phone.getByRole('dialog')).toHaveCount(0)
+    expect(cloud.writes).toBe(1)
+  } finally {
+    await phone.close()
+  }
+})
+
+test('invitation rejects an unexpected Picker result before any document read', async ({
+  page,
+}) => {
+  const cloud = new MockDocs()
+  await fakeGoogle(page, 'spouse-token', cloud)
+  await page.goto('./#join=short')
+  await expect(page.getByText(/Tautan undangan tidak valid/)).toBeVisible()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.goto('./#join=target-abcdef012345')
+  await expect(page.getByText('Kamu diundang ke buku keluarga')).toBeVisible()
+  await configure(page, true)
+  await pwd(page).fill(pass)
+  await page.getByRole('button', { name: 'Lanjutkan dengan Google' }).click()
+  await page.getByText('Invited target-abcdef012345').click()
+  await expect(page.getByRole('alert')).toContainText('Dokumen tidak cocok dengan undangan')
+  expect(cloud.tokens.size).toBe(0)
 })

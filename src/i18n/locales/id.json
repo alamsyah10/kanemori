@@ -230,7 +230,7 @@
   "driveOptional": "Google Drive • opsional",
   "familyTitle": "Kanemori • Keluarga",
   "sharing": "Sambungkan kembali untuk mengundang anggota. Jika perlu, pemilik bisa berbagi lewat Google Drive. Biarkan akses umum Dibatasi.",
-  "sharePhrase": "Sampaikan frasa sandi keluarga secara pribadi, terpisah dari undangan. Minta anggota memilih “Gabung keluarga” di Kanemori.",
+  "sharePhrase": "Sampaikan frasa sandi keluarga secara pribadi, terpisah dari undangan. Jika tautan tidak muncul di email, kirim salinannya kepada anggota.",
   "joinedFamily": "Buku keluarga sudah terhubung. Kamu bisa mencatat transaksi bersama di Kanemori.",
   "openDoc": "Buka dokumen untuk berbagi ↗",
   "sync": "Sinkronkan",
@@ -356,5 +356,17 @@
   "sharingDenied": "Drive menolak akses. Periksa akun pemilik dan aturan berbagi dokumen.",
   "sharingFailed": "Daftar akses belum tersedia. Periksa koneksi lalu coba lagi.",
   "sharingUncertain": "Hasil perubahan belum diketahui. Periksa akses di Drive sebelum mencoba lagi.",
-  "sharingBusy": "Tunggu perubahan akses sebelumnya selesai."
+  "sharingBusy": "Tunggu perubahan akses sebelumnya selesai.",
+  "inviteMail": "Buka tautan ini untuk bergabung di Kanemori. Gunakan akun yang diundang dan minta frasa sandi secara terpisah. Jangan edit dokumen Google secara langsung.",
+  "copyJoin": "Salin tautan undangan",
+  "copyManually": "Salin tautan ini secara manual",
+  "linkHint": "Tautan hanya membuka panduan. Berikan akses Editor lewat email terlebih dahulu.",
+  "copiedJoin": "Tautan disalin. Hanya akun dengan izin Editor yang bisa bergabung.",
+  "badInvitation": "Tautan undangan tidak valid. Minta pemilik mengirim ulang tautan dari Kanemori.",
+  "inviteBusy": "Selesaikan aktivitas saat ini dan buka kembali tautan dari buku pribadi tanpa koneksi Drive.",
+  "otherFamily": "Perangkat ini terhubung ke buku keluarga lain. Buku itu tetap tersimpan. Periksa pengaturan tautan sebelum beralih.",
+  "invitationTitle": "Kamu diundang ke buku keluarga",
+  "invitationStep": "Pilih buku undangan di Google lalu periksa isinya. Jika tidak muncul, periksa akun atau minta akses Editor.",
+  "acceptInvite": "Lanjutkan dengan Google",
+  "wrongInviteFile": "Dokumen tidak cocok dengan undangan. Pilih buku yang diundang."
 }

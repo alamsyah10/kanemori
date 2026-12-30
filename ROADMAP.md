@@ -33,6 +33,8 @@ The [architecture guide](docs/architecture.md) describes A1 through A4. The [CI 
 
 - [x] U3.2 · Let the owner invite an Editor by email from Kanemori. Confirm the address and use the current family document only. [Sharing tests](tests/familySharing.test.ts) cover ownership, duplicate addresses and uncertain writes.
 
+- [x] U3.3 · Open a file-specific invitation from the Drive notification or a copied link. Keep Google authorization and explicit replacement confirmation. [Link tests](tests/invitation.test.ts) cover malformed invitations.
+
 ## Make balances easier to trust
 
 ### F1 · Settle a bill across payday

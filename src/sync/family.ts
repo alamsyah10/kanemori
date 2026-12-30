@@ -1,3 +1,4 @@
+import { validDocumentId } from './invitation'
 import { FamilySharing } from './familySharing'
 import { remoteSnapshot, type SyncProvider, type SyncResult } from './provider'
 import { gzipSync, gunzipSync, strFromU8, strToU8 } from 'fflate'
@@ -19,7 +20,7 @@ type Doc = { documentId: string; revisionId?: string; body?: { content: BodyPart
 type State = { revision: string; end: number; snapshot: Snapshot }
 const snapshot = ({ book, clock, updated }: Snapshot): Snapshot => ({ book, clock, updated })
 function checkId(id: string) {
-  if (!/^[\w-]{10,200}$/.test(id)) throw Error('ID dokumen keluarga tidak valid.')
+  if (!validDocumentId(id)) throw Error('ID dokumen keluarga tidak valid.')
   return id
 }
 function content(doc: Doc) {
