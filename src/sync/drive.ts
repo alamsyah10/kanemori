@@ -23,16 +23,17 @@ declare global {
 }
 const scope = 'https://www.googleapis.com/auth/drive.appdata'
 export function prepareGoogle() {
-  if (window.google?.accounts) return Promise.resolve()
+  if (window.google?.accounts?.oauth2) return Promise.resolve()
   return new Promise<void>((resolve, reject) => {
     const script = document.createElement('script')
     script.src = 'https://accounts.google.com/gsi/client'
     script.async = true
-    script.onload = () => resolve()
-    script.onerror = () => {
+    const fail = () => {
       script.remove()
       reject(Error('Google tidak dapat dimuat. Cek jaringan.'))
     }
+    script.onerror = fail
+    script.onload = () => (window.google?.accounts?.oauth2 ? resolve() : fail())
     document.head.append(script)
   })
 }
