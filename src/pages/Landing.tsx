@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { readInvitation } from '../sync/invitation'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   ArrowRight,
@@ -57,6 +58,18 @@ export function Landing({ openBook }: { openBook: (mode: Mode) => Promise<void> 
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   useAppUpdate(busy)
+  useEffect(() => {
+    function followLink() {
+      if (readInvitation(location.hash) !== undefined && !busy) {
+        const link = new URL(location.href)
+        link.searchParams.delete('welcome')
+        history.replaceState(history.state, '', link)
+        location.reload()
+      }
+    }
+    window.addEventListener('hashchange', followLink)
+    return () => window.removeEventListener('hashchange', followLink)
+  }, [busy])
 
   async function enter(mode: Mode) {
     setBusy(true)

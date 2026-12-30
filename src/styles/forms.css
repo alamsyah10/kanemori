@@ -139,3 +139,69 @@ footer .primary {
 .box p {
   overflow-wrap: anywhere;
 }
+.family-access,
+.family-access form {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.family-access {
+  margin: 12px 0;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.family-access h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+  font-size: 15px;
+  margin: 0;
+}
+.family-access small {
+  margin: 0;
+}
+.family-access [role='alert'] {
+  color: #a33726;
+}
+.invite-success {
+  padding: 10px 12px;
+  background: var(--light);
+  color: var(--accent);
+  border-radius: 10px;
+}
+.family-members {
+  margin-top: 5px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.family-members h3 {
+  margin-bottom: 5px;
+}
+.family-members ul {
+  padding: 0;
+  margin: 8px 0 0;
+  list-style: none;
+}
+.family-members li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 9px 0;
+  border-top: 1px solid var(--border);
+}
+.family-members li > div {
+  min-width: 0;
+}
+.family-members .danger {
+  flex: none;
+  max-width: 40%;
+  padding-inline: 8px;
+}
+.access-warning {
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: #fff7e8;
+  color: #66451c;
+}

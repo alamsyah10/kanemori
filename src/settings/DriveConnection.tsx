@@ -17,6 +17,7 @@ const defaults = driveDefaults({
 })
 export type ConnectionProps = {
   setup?: FamilySetup
+  invitedId?: string
   local: Local
   sync: Sync
   busy: boolean
@@ -31,6 +32,7 @@ export function DriveConnection({
   runAction,
   hasImport,
   setup,
+  invitedId,
 }: ConnectionProps) {
   const [client, setClient] = useState(
     () => defaults.client || localStorage.getItem('kanemori.client') || '',
@@ -82,7 +84,7 @@ export function DriveConnection({
       let linked
       if (mode === 'create') linked = await Family.create(token, password, local)
       else {
-        const documentId = await pickDocument(token, key.trim(), project.trim())
+        const documentId = await pickDocument(token, key.trim(), project.trim(), invitedId)
         if (!documentId || !mounted.current) return
         linked = await Family.join(token, password, documentId)
         if (!mounted.current) return
@@ -109,7 +111,9 @@ export function DriveConnection({
   const buttonLabel = local.family
     ? t('reconnect')
     : join
-      ? t('pickBook')
+      ? invitedId
+        ? t('acceptInvite')
+        : t('pickBook')
       : mode === 'create'
         ? t('createBook')
         : t('connect')
@@ -138,7 +142,9 @@ export function DriveConnection({
         <div className="family-guide">
           <ol>
             <li>{join ? t('joinHint') : t('createHint')}</li>
-            <li>{join ? t('pickOriginal') : t('inviteAfterSync')}</li>
+            <li>
+              {invitedId ? t('invitationStep') : join ? t('pickOriginal') : t('inviteAfterSync')}
+            </li>
           </ol>
           <p>{join ? t('joinWarning') : t('createWarning')}</p>
         </div>

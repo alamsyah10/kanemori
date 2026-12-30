@@ -37,15 +37,15 @@ async function fakeGoogle(p: Page, who: string, cloud: MockDocs, accept = true) 
       body: `window.gapi={load(name,{callback}){
        window.google.picker={
          DocsViewMode:{LIST:'list'},Action:{PICKED:'picked',CANCEL:'cancel'},
-         DocsView:class{setLabel(){return this} setMode(){return this} setMimeTypes(){return this} setOwnedByMe(){return this}},
+         DocsView:class{setFileIds(ids){this.ids=ids;return this} setLabel(){return this} setMode(){return this} setMimeTypes(){return this} setOwnedByMe(){return this}},
          PickerBuilder:class{
            setTitle(){return this} setDeveloperKey(v){if(v!==${JSON.stringify(testKey)})throw Error('key');return this}
            setAppId(v){if(v!==${JSON.stringify(testProject)})throw Error('project');return this}
            setOAuthToken(v){if(v!=='${who}')throw Error('token');return this}
-           setCallback(fn){this.cb=fn;return this} addView(){return this}
+           setCallback(fn){this.cb=fn;return this} addView(v){this.ids=v.ids;return this}
            build(){return {setVisible:()=>{
              const btn=document.createElement('button')
-             btn.innerText='Mock Picker'
+             btn.innerText=this.ids?'Invited '+this.ids:'Mock Picker'
              btn.onclick=()=>{btn.remove();this.cb({action:'picked',docs:[{id:'${fileId}'}]})}
              document.body.append(btn)
            }}}
@@ -54,6 +54,14 @@ async function fakeGoogle(p: Page, who: string, cloud: MockDocs, accept = true) 
     }}`,
     }),
   )
+  await p.route('https://www.googleapis.com/drive/v3/files/**', (route) => {
+    const url = new URL(route.request().url())
+    const owner = who === 'owner-token'
+    const json = url.pathname.endsWith('/permissions')
+      ? { permissions: [] }
+      : { id: fileId, ownedByMe: owner, capabilities: { canShare: true } }
+    return route.fulfill({ json })
+  })
   await p.route('https://docs.googleapis.com/**', (route) => {
     const request = route.request()
     const { status, body } = cloud.call(
@@ -240,5 +248,197 @@ test('cancelling a join preserves the existing ledger and the shared document', 
     expect(cloud.writes).toBe(1)
   } finally {
     await owner.close()
+  }
+})
+
+test('owner confirms a single Editor invitation without sending the ledger or passphrase', async ({
+  page,
+}) => {
+  const cloud = new MockDocs()
+  await fakeGoogle(page, 'owner-token', cloud, false)
+  const writes: { url: string; body: unknown }[] = []
+  await page.route('https://www.googleapis.com/drive/v3/files/*/permissions?*', async (route) => {
+    const req = route.request()
+    if (req.method() !== 'POST') return route.fallback()
+    expect(req.headers().authorization).toBe('Bearer owner-token')
+    writes.push({ url: req.url(), body: req.postDataJSON() })
+    return route.fulfill({ json: { id: '123' } })
+  })
+  page.once('dialog', (d) => d.accept())
+  const dialog = await createEmptyFamily(page)
+  const address = 'member@example.org'
+  await dialog.getByLabel('Email akun Google anggota').fill(address)
+  const send = dialog.getByRole('button', { name: 'Kirim undangan' })
+  page.once('dialog', (d) => d.dismiss())
+  await send.click()
+  expect(writes).toHaveLength(0)
+  let question = ''
+  page.once('dialog', (d) => {
+    question = d.message()
+    return d.accept()
+  })
+  await send.click()
+  await expect(dialog).toContainText('Drive memberi akses Editor')
+  expect(question).toContain(address)
+  expect(writes).toHaveLength(1)
+  const url = new URL(writes[0].url)
+  expect(url.pathname).toBe('/drive/v3/files/' + fileId + '/permissions')
+  expect(url.searchParams.get('sendNotificationEmail')).toBe('true')
+  expect(writes[0].body).toEqual({ type: 'user', role: 'writer', emailAddress: address })
+  const note = url.searchParams.get('emailMessage')!
+  expect(note).toContain(page.url() + '#join=' + fileId)
+  expect(note).not.toContain(address)
+  expect(note).not.toContain(pass)
+  expect(note).not.toContain('owner-token')
+  expect(cloud.writes).toBe(1)
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(address)
+})
+
+test('an invitation opens directly, restricts Picker and leaves another family alone', async ({
+  browser,
+  page: owner,
+}) => {
+  test.setTimeout(65000)
+  const cloud = new MockDocs()
+  const phone = await browser.newPage({ viewport: { width: 320, height: 740 } })
+  try {
+    await fakeGoogle(owner, 'owner-token', cloud)
+    const dialog = await createEmptyFamily(owner)
+    await owner.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }))
+    await dialog.getByRole('button', { name: 'Salin tautan undangan' }).click()
+    const link = await dialog.getByLabel('Salin tautan ini secara manual').inputValue()
+    expect(link).toBe(owner.url() + '#join=' + fileId)
+    await fakeGoogle(phone, 'spouse-token', cloud)
+    await phone.goto(link)
+    await expect(phone.getByText('Kamu diundang ke buku keluarga')).toBeVisible()
+    await expect(phone).toHaveURL(owner.url())
+    expect([...cloud.tokens]).toEqual(['Bearer owner-token'])
+    await configure(phone, true)
+    await pwd(phone).fill(pass)
+    await phone.getByRole('button', { name: 'Lanjutkan dengan Google' }).click()
+    await phone.getByText('Invited ' + fileId, { exact: true }).click()
+    await synced(phone)
+    await close(phone)
+    await phone.goto(owner.url() + '#join=other-abcdef012345')
+    await expect(phone.getByText(/Perangkat ini terhubung ke buku keluarga lain/)).toBeVisible()
+    await expect(phone.getByRole('dialog')).toHaveCount(0)
+    expect(cloud.writes).toBe(1)
+  } finally {
+    await phone.close()
+  }
+})
+
+test('invitation rejects an unexpected Picker result before any document read', async ({
+  page,
+}) => {
+  const cloud = new MockDocs()
+  await fakeGoogle(page, 'spouse-token', cloud)
+  await page.goto('./#join=short')
+  await expect(page.getByText(/Tautan undangan tidak valid/)).toBeVisible()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.goto('./#join=target-abcdef012345')
+  await expect(page.getByText('Kamu diundang ke buku keluarga')).toBeVisible()
+  await configure(page, true)
+  await pwd(page).fill(pass)
+  await page.getByRole('button', { name: 'Lanjutkan dengan Google' }).click()
+  await page.getByText('Invited target-abcdef012345').click()
+  await expect(page.getByRole('alert')).toContainText('Dokumen tidak cocok dengan undangan')
+  expect(cloud.tokens.size).toBe(0)
+})
+
+test('owner reviews access on mobile and cancels or confirms removal without changing the ledger', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 })
+  const cloud = new MockDocs()
+  await fakeGoogle(page, 'owner-token', cloud, false)
+  const members = [
+    { id: '012', type: 'user', role: 'owner', emailAddress: 'owner@example.org' },
+    {
+      id: '456',
+      type: 'user',
+      role: 'writer',
+      emailAddress: 'very-long-family-address@example.org',
+      permissionDetails: [{ inherited: false }],
+    },
+    {
+      id: '789',
+      type: 'user',
+      role: 'writer',
+      emailAddress: 'other@example.org',
+      permissionDetails: [{ inherited: true }],
+    },
+    { id: '987', type: 'group', role: 'writer', emailAddress: 'group@example.org' },
+  ]
+  let removed = 0
+  await page.route('https://www.googleapis.com/drive/v3/files/**', async (route) => {
+    const req = route.request()
+    if (!req.url().includes('/permissions')) return route.fallback()
+    if (req.method() === 'DELETE') {
+      expect(req.url()).toBe(
+        'https://www.googleapis.com/drive/v3/files/' + fileId + '/permissions/456',
+      )
+      removed++
+      members.splice(1, 1)
+      return route.fulfill({ status: 204 })
+    }
+    return route.fulfill({ json: { permissions: members } })
+  })
+  page.once('dialog', (d) => d.accept())
+  const dialog = await createEmptyFamily(page)
+  await expect(dialog.getByText('owner@example.org')).toBeVisible()
+  await expect(dialog.getByText('other@example.org')).toBeVisible()
+  await expect(dialog).toContainText('Ada akses lain')
+  const remove = dialog.getByRole('button', { name: /Cabut akses/ })
+  await expect(remove).toHaveCount(1)
+  await expect(remove).toHaveAccessibleName('Cabut akses very-long-family-address@example.org')
+  expect(await dialog.evaluate((d) => d.scrollWidth - d.clientWidth)).toBeLessThanOrEqual(1)
+  page.once('dialog', (d) => d.dismiss())
+  await remove.click()
+  expect(removed).toBe(0)
+  let prompt = ''
+  page.once('dialog', (d) => {
+    prompt = d.message()
+    return d.accept()
+  })
+  await remove.click()
+  await expect(dialog).toContainText('dicabut')
+  expect(prompt).toContain('very-long-family-address@example.org')
+  await expect(remove).toHaveCount(0)
+  await dialog.getByRole('button', { name: 'Perbarui daftar akses' }).click()
+  await expect(dialog.getByText('owner@example.org')).toBeVisible()
+  expect(removed).toBe(1)
+  expect(cloud.writes).toBe(1)
+})
+
+test('a reconnected member cannot invite, copy a link or revoke another user', async ({
+  browser,
+  page: owner,
+}) => {
+  test.setTimeout(65000)
+  const cloud = new MockDocs()
+  const page = await browser.newPage()
+  try {
+    await fakeGoogle(owner, 'owner-token', cloud)
+    await createEmptyFamily(owner)
+    await fakeGoogle(page, 'spouse-token', cloud)
+    await personal(page)
+    await page.getByRole('button', { name: 'Gabung keluarga' }).click()
+    await configure(page, true)
+    await pwd(page).fill(pass)
+    await page.getByRole('button', { name: 'Pilih buku di Drive' }).click()
+    await page.getByText('Mock Picker').click()
+    await synced(page)
+    await page.reload()
+    await settings(page)
+    await pwd(page).fill(pass)
+    await page.getByRole('button', { name: 'Sambungkan kembali' }).click()
+    await synced(page)
+    await expect(page.getByText(/Hanya pemilik/)).toBeVisible()
+    await expect(
+      page.getByRole('button', { name: /Cabut akses|Kirim undangan|Salin tautan undangan/ }),
+    ).toHaveCount(0)
+  } finally {
+    await page.close()
   }
 })

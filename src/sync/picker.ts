@@ -2,6 +2,7 @@ import { t } from '../i18n'
 // Use the Drive file picker only when joining a shared book. The Google
 // Identity Services popup can then request the per-file scope.
 type View = {
+  setFileIds?(ids: string): View
   setMode(mode: string): View
   setMimeTypes(types: string): View
   setOwnedByMe(v: boolean): View
@@ -58,7 +59,12 @@ async function prepare() {
   if (!sdk.google?.picker) throw failure
   return sdk.google.picker
 }
-export async function pickDocument(token: string, key: string, project: string) {
+export async function pickDocument(
+  token: string,
+  key: string,
+  project: string,
+  invitedId?: string,
+) {
   const p = await prepare()
   const modal = document.querySelector<HTMLDialogElement>('dialog[open]')
   // A modal dialog would make the cross-origin Picker iframe inert.
@@ -73,16 +79,24 @@ export async function pickDocument(token: string, key: string, project: string) 
   let picker: ReturnType<Builder['build']> | undefined
   try {
     return await new Promise<string | undefined>((resolve, reject) => {
-      picker = new p.PickerBuilder()
+      const builder = new p.PickerBuilder()
         .setTitle(t('picker'))
         .setDeveloperKey(key)
         .setAppId(project)
         .setOAuthToken(token)
-        .addView(view(false))
-        .addView(view(true))
+      if (invitedId) {
+        const invited = new p.DocsView().setMode(p.DocsViewMode.LIST)
+        if (invited.setFileIds) builder.addView(invited.setFileIds(invitedId))
+        else builder.addView(view(false))
+      } else builder.addView(view(false)).addView(view(true))
+      picker = builder
         .setCallback((d) => {
           if (d.action === p.Action.CANCEL) resolve(undefined)
-          if (d.action === p.Action.PICKED && d.docs?.[0]?.id) resolve(d.docs[0].id)
+          if (d.action === p.Action.PICKED) {
+            const id = d.docs?.[0]?.id
+            if (!id || (invitedId && id !== invitedId)) return reject(Error(t('wrongInviteFile')))
+            resolve(id)
+          }
           if (d.action === 'error' || (p.Action.ERROR && d.action === p.Action.ERROR))
             reject(Error('Pemilih Drive gagal. Periksa API key dan Project number.'))
         })

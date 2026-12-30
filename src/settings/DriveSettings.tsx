@@ -1,9 +1,15 @@
+import { Family } from '../sync/family'
+import { FamilyAccess } from './FamilyAccess'
 import { t, message, locale } from '../i18n'
 import { CloudOff, RefreshCw } from 'lucide-react'
 import { download } from '../storage'
 import { DriveConnection, type ConnectionProps } from './DriveConnection'
 
 export function DriveSettings({ local, sync, ...connection }: ConnectionProps) {
+  const sharing =
+    sync.drive instanceof Family && sync.drive.documentId === local.family?.documentId
+      ? sync.drive.sharing
+      : undefined
   const status =
     sync.status === 'Lokal'
       ? sync.drive
@@ -14,7 +20,13 @@ export function DriveSettings({ local, sync, ...connection }: ConnectionProps) {
     <section className={connection.setup ? 'family-setup' : 'rule'}>
       {!connection.setup && <h3>{t('driveOptional')}</h3>}
       {connection.setup && !local.family && (
-        <h3>{connection.setup === 'create' ? t('createBook') : t('joinBook')}</h3>
+        <h3>
+          {connection.invitedId
+            ? t('invitationTitle')
+            : connection.setup === 'create'
+              ? t('createBook')
+              : t('joinBook')}
+        </h3>
       )}
       {(!connection.setup || local.family) && (
         <p
@@ -28,19 +40,14 @@ export function DriveSettings({ local, sync, ...connection }: ConnectionProps) {
       {local.family && connection.setup !== 'join' && (
         <div className="box">
           <b>{t('familyTitle')}</b>
-          <p>{t('sharing')}</p>
-          <p>{t('sharePhrase')}</p>
-          <a
-            href={
-              'https://docs.google.com/document/d/' +
-              encodeURIComponent(local.family.documentId) +
-              '/edit'
-            }
-            target="_blank"
-            rel="noreferrer"
-          >
-            {t('openDoc')}
-          </a>
+          {sharing ? (
+            <FamilyAccess
+              sharing={sharing}
+              ready={sync.status.startsWith('Tersinkron') && !sync.conflicts.length}
+            />
+          ) : (
+            <p>{t('sharing')}</p>
+          )}
         </div>
       )}
       {sync.drive ? (

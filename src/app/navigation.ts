@@ -12,7 +12,7 @@ export type FamilySetup = 'create' | 'join'
 export type Screen =
   | { kind: 'account'; item?: Account }
   | { kind: 'entry'; item: Entry }
-  | { kind: 'tools'; setup?: FamilySetup }
+  | { kind: 'tools'; setup?: FamilySetup; invitedId?: string }
   | { kind: 'detail' | 'period' | 'accounts' }
 
 export type Navigation = {
