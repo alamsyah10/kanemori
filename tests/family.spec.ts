@@ -1,19 +1,24 @@
 import { test, expect, type Page } from '@playwright/test'
+import { defaults, testClient, testProject, testKey } from './driveFixture'
 import { MockDocs, fileId } from './mock-docs'
 
 const pass = 'my shared test phrase'
-const client = '12345-demo.apps.googleusercontent.com'
 const settings = (p: Page) => p.getByRole('button', { name: 'Pengaturan', exact: true }).click()
 const close = (p: Page) => p.getByRole('button', { name: 'Tutup', exact: true }).click()
 const save = (p: Page) => p.getByRole('button', { name: 'Simpan', exact: true }).click()
 const synced = (p: Page) =>
   expect(p.locator('dialog [role=status]')).toHaveText(/Tersinkron/, { timeout: 10000 })
-const login = (p: Page) => p.getByText('Muat login Google', { exact: true }).click()
-const pwd = (p: Page) => p.getByLabel('Frasa sandi untuk JSON atau Drive')
+const pwd = (p: Page) => p.getByLabel('Frasa sandi enkripsi Drive')
 const personal = async (p: Page) => {
   await p.goto('./')
   await p.getByRole('button', { name: 'Mulai sekarang' }).click()
 }
+async function configure(page: Page, join: boolean) {
+  if (!defaults.client) await page.getByLabel('Google OAuth Client ID').fill(testClient)
+  if (join && !defaults.project) await page.getByLabel('Project number').fill(testProject)
+  if (join && !defaults.key) await page.getByLabel('API key Google Picker').fill(testKey)
+}
+
 async function fakeGoogle(p: Page, who: string, cloud: MockDocs) {
   p.on('dialog', (d) => d.accept())
   await p.route('https://accounts.google.com/gsi/client', (route) =>
@@ -21,7 +26,7 @@ async function fakeGoogle(p: Page, who: string, cloud: MockDocs) {
       contentType: 'application/javascript',
       body: `window.google={accounts:{oauth2:{initTokenClient:opt=>({
       requestAccessToken(){
-        if(opt.client_id!=='${client}' || opt.scope!=='https://www.googleapis.com/auth/drive.file') throw Error("Access must be per file")
+        if(opt.client_id!==${JSON.stringify(testClient)} || opt.scope!=='https://www.googleapis.com/auth/drive.file') throw Error("Access must be per file")
         opt.callback({access_token:'${who}'})
       }})}}}`,
     }),
@@ -34,8 +39,8 @@ async function fakeGoogle(p: Page, who: string, cloud: MockDocs) {
          DocsViewMode:{LIST:'list'},Action:{PICKED:'picked',CANCEL:'cancel'},
          DocsView:class{setLabel(){return this} setMode(){return this} setMimeTypes(){return this} setOwnedByMe(){return this}},
          PickerBuilder:class{
-           setTitle(){return this} setDeveloperKey(v){if(v!=='demo-key')throw Error('key');return this}
-           setAppId(v){if(v!=='12345')throw Error('project');return this}
+           setTitle(){return this} setDeveloperKey(v){if(v!==${JSON.stringify(testKey)})throw Error('key');return this}
+           setAppId(v){if(v!==${JSON.stringify(testProject)})throw Error('project');return this}
            setOAuthToken(v){if(v!=='${who}')throw Error('token');return this}
            setCallback(fn){this.cb=fn;return this} addView(){return this}
            build(){return {setVisible:()=>{
@@ -81,10 +86,9 @@ test('two Google identities share one encrypted ledger and can both edit from la
     await owner.getByLabel('Saldo awal').fill('5000')
     await save(owner)
     await settings(owner)
-    await pwd(owner).fill(pass)
     await owner.getByLabel('Jenis sinkronisasi').selectOption('create')
-    await owner.getByLabel('Google OAuth Client ID').fill(client)
-    await login(owner)
+    await pwd(owner).fill(pass)
+    await configure(owner, false)
     await owner.getByText('Buat buku keluarga', { exact: true }).click()
     await synced(owner)
     await expect(owner.getByRole('link', { name: /Buka dokumen/ })).toHaveAttribute(
@@ -94,12 +98,9 @@ test('two Google identities share one encrypted ledger and can both edit from la
     expect(cloud.text).not.toContain('Keluarga Uji')
     await personal(phone)
     await settings(phone)
-    await pwd(phone).fill('wrong family phrase')
     await phone.getByLabel('Jenis sinkronisasi').selectOption('join')
-    await phone.getByLabel('Google OAuth Client ID').fill(client)
-    await phone.getByLabel('Project number').fill('12345')
-    await phone.getByLabel('API key Google Picker').fill('demo-key')
-    await login(phone)
+    await pwd(phone).fill('wrong family phrase')
+    await configure(phone, true)
     const choose = async () => {
       await phone.getByText('Pilih buku di Drive', { exact: true }).click()
       await phone.getByText('Mock Picker', { exact: true }).click()
@@ -138,7 +139,6 @@ test('two Google identities share one encrypted ledger and can both edit from la
     await settings(phone)
     await expect(pwd(phone)).toHaveValue('')
     await pwd(phone).fill(pass)
-    await login(phone)
     await phone.getByText('Sambungkan kembali', { exact: true }).click()
     await synced(phone)
     await expect(phone.locator('.scene strong')).toHaveText('¥4.550')

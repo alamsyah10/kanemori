@@ -8,7 +8,10 @@ import { type Sync } from '../sync/useSync'
 import { BackupSettings } from './BackupSettings'
 import { DriveSettings } from './DriveSettings'
 
-export type SettingsAction = (fn: () => Promise<unknown>) => Promise<void>
+export type SettingsAction = (
+  fn: () => Promise<unknown>,
+  onError?: (message: string) => void,
+) => Promise<void>
 export function Settings({
   local,
   apply,
@@ -23,18 +26,20 @@ export function Settings({
   sync: Sync
 }) {
   const personal = local.mode === 'personal'
-  const [password, setPassword] = useState('')
   const [incoming, setIncoming] = useState<Book>()
   const [error, setError] = useState(''),
     [busy, setBusy] = useState(false),
     [day, setDay] = useState(local.book.payday)
-  async function runAction(fn: () => Promise<unknown>) {
+  async function runAction(
+    fn: () => Promise<unknown>,
+    onError: (message: string) => void = setError,
+  ) {
     setError('')
     setBusy(true)
     try {
       await fn()
     } catch (e) {
-      setError(errorMessage(e))
+      onError(errorMessage(e))
     } finally {
       setBusy(false)
     }
@@ -75,15 +80,10 @@ export function Settings({
       </section>
 
       <BackupSettings
-        {...{ local, apply, password, setPassword, incoming, setIncoming, busy, runAction }}
+        {...{ local, apply, incoming, setIncoming, busy, runAction }}
         connected={!!sync.drive}
       />
-      {personal && (
-        <DriveSettings
-          {...{ local, sync, password, setPassword, busy, runAction, error, setError }}
-          hasImport={!!incoming}
-        />
-      )}
+      {personal && <DriveSettings {...{ local, sync, busy, runAction }} hasImport={!!incoming} />}
       <section className="rule">
         <p>
           <a href="./?welcome" target="_blank" rel="noopener noreferrer">

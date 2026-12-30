@@ -41,3 +41,46 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+.drive-status {
+  display: inline-block;
+  margin: 0 0 14px;
+  background: var(--main);
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+.drive-status.synced {
+  background: var(--light);
+  color: var(--accent);
+}
+.drive-manual {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+}
+.drive-manual legend {
+  font-weight: 600;
+  font-size: 13px;
+}
+.drive-pass {
+  position: relative;
+  margin-top: -5px;
+}
+.drive-pass input:not([hidden], [type='checkbox']) {
+  padding-right: 46px;
+}
+.drive-pass button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 100%;
+  color: var(--accent);
+}
+.drive-options > .primary {
+  min-height: 46px;
+}
