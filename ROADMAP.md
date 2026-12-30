@@ -23,6 +23,10 @@ The [architecture guide](docs/architecture.md) describes A1 through A4. The [CI 
 - [x] L1 · Bundle Indonesian, English and Japanese translations for offline use. Keep the preference local to each browser.
 - [x] L2 · Localize the interface, calendar, dates and number separators. Keep JPY amounts, saved values and user text unchanged. Test two languages on one shared family ledger.
 
+## Completed · Google Drive connection
+
+- [x] U2.1 · Hide host-provided Google settings, ask for the Drive passphrase next to the connection button and load sign-in only on request. Keep manual setup available for self-hosting. [Connection tests](tests/drive.spec.ts) cover the private flow and [family tests](tests/family.spec.ts) cover creation, joining and reconnection.
+
 ## Make balances easier to trust
 
 ### F1 · Settle a bill across payday
