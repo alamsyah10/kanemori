@@ -84,3 +84,25 @@
 .drive-options > .primary {
   min-height: 46px;
 }
+.family-guide {
+  font-size: 13px;
+  line-height: 1.55;
+}
+.family-guide ol {
+  padding-left: 20px;
+  margin: 0 0 12px;
+}
+.family-guide li + li {
+  margin-top: 6px;
+}
+.family-guide p {
+  border-left: 3px solid #ce9036;
+  background: #fff7e8;
+  color: #66451c;
+  padding: 10px 12px;
+  border-radius: 4px 10px 10px 4px;
+}
+.family-setup {
+  min-width: 0;
+  margin-bottom: 16px;
+}

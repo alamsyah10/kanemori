@@ -16,7 +16,7 @@ export function dialogTitle(screen: Screen, book: Book) {
     case 'period':
       return t('selectPeriod')
     case 'tools':
-      return t('tools')
+      return screen.setup ? t('familyBook') : t('tools')
     case 'detail':
       return t('detail')
   }

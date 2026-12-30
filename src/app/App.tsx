@@ -17,6 +17,7 @@ import { AccountForm } from '../accounts/AccountForm'
 import { AccountList } from '../accounts/AccountList'
 import { EntryForm } from '../transactions/EntryForm'
 import { BalanceBreakdown } from '../components/BalanceBreakdown'
+import { GettingStarted } from '../components/GettingStarted'
 import { Modal } from '../components/Modal'
 import { Settings } from '../settings/Settings'
 import { dialogTitle, PeriodPicker } from './dialogs'
@@ -113,7 +114,13 @@ export function App({ initial }: { initial: Local }) {
     (!demo &&
       !['Lokal', 'Offline', 'Menyinkronkan…'].includes(sync.status) &&
       !sync.status.startsWith('Tersinkron'))
-  const personalStart = !demo && !book.accounts.length
+  const personalStart =
+    page === 'home' &&
+    !demo &&
+    !local.family &&
+    !sync.drive &&
+    !book.accounts.length &&
+    !book.entries.length
 
   const navigation = { visit, open, edit }
   return (
@@ -156,17 +163,7 @@ export function App({ initial }: { initial: Local }) {
                 : t('shortBudget', { name: a.name })}
             </div>
           ))}
-        {personalStart && (
-          <div className="welcome">
-            <div>
-              <h2>{t('start')}</h2>
-              <p>{t('startHint')}</p>
-            </div>
-            <button className="secondary" onClick={tools}>
-              {t('importConnect')}
-            </button>
-          </div>
-        )}
+        {personalStart && <GettingStarted open={open} />}
 
         {page === 'home' && (
           <Dashboard
@@ -198,7 +195,11 @@ export function App({ initial }: { initial: Local }) {
           )}
           {screen.kind === 'detail' && <BalanceBreakdown report={report} />}
           {screen.kind === 'tools' && (
-            <Settings {...{ local, sync, apply, save }} change={switchMode} />
+            <Settings
+              {...{ local, sync, apply, save, close }}
+              setup={screen.setup}
+              change={switchMode}
+            />
           )}
           {screen.kind === 'period' && <PeriodPicker {...{ anchor, go, close }} />}
         </Modal>

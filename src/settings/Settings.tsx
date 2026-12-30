@@ -1,3 +1,4 @@
+import type { FamilySetup } from '../app/navigation'
 import { LanguageSwitcher } from '../components/LanguageSwitcher'
 import { t, message } from '../i18n'
 import { errorMessage } from '../errors'
@@ -18,7 +19,11 @@ export function Settings({
   change,
   save,
   sync,
+  setup,
+  close,
 }: {
+  setup?: FamilySetup
+  close: () => void
   local: Local
   apply: (b: Book) => Promise<void>
   change: () => void
@@ -43,6 +48,21 @@ export function Settings({
     } finally {
       setBusy(false)
     }
+  }
+  const drive = personal && (
+    <DriveSettings {...{ local, sync, busy, runAction, setup }} hasImport={!!incoming} />
+  )
+  if (setup) {
+    return (
+      <div className="tools">
+        {drive}
+        {local.family && (
+          <button className="primary" onClick={close}>
+            {t('done')}
+          </button>
+        )}
+      </div>
+    )
   }
   return (
     <div className="tools">
@@ -83,7 +103,7 @@ export function Settings({
         {...{ local, apply, incoming, setIncoming, busy, runAction }}
         connected={!!sync.drive}
       />
-      {personal && <DriveSettings {...{ local, sync, busy, runAction }} hasImport={!!incoming} />}
+      {drive}
       <section className="rule">
         <p>
           <a href="./?welcome" target="_blank" rel="noopener noreferrer">

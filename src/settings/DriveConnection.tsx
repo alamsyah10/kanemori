@@ -1,3 +1,4 @@
+import type { FamilySetup } from '../app/navigation'
 import { message, t } from '../i18n'
 import { useState, useEffect, useRef } from 'react'
 import { Cloud, Eye, EyeOff } from 'lucide-react'
@@ -15,6 +16,7 @@ const defaults = driveDefaults({
   VITE_GOOGLE_PICKER_KEY: import.meta.env.VITE_GOOGLE_PICKER_KEY,
 })
 export type ConnectionProps = {
+  setup?: FamilySetup
   local: Local
   sync: Sync
   busy: boolean
@@ -22,7 +24,14 @@ export type ConnectionProps = {
   hasImport: boolean
 }
 
-export function DriveConnection({ local, sync, busy, runAction, hasImport }: ConnectionProps) {
+export function DriveConnection({
+  local,
+  sync,
+  busy,
+  runAction,
+  hasImport,
+  setup,
+}: ConnectionProps) {
   const [client, setClient] = useState(
     () => defaults.client || localStorage.getItem('kanemori.client') || '',
   )
@@ -36,7 +45,7 @@ export function DriveConnection({ local, sync, busy, runAction, hasImport }: Con
   const [visible, setVisible] = useState(false)
   const [error, setError] = useState('')
   const [choice, setChoice] = useState('private')
-  const mode = local.family ? 'reconnect' : choice
+  const mode = local.family ? 'reconnect' : (setup ?? choice)
   const join = mode === 'join'
   const manual = !defaults.client || (join && (!defaults.key || !defaults.project))
   const mounted = useRef(true)
@@ -80,7 +89,12 @@ export function DriveConnection({ local, sync, busy, runAction, hasImport }: Con
         const book = linked.data.book
         if (
           !confirm(
-            t('confirmJoin', { accounts: book.accounts.length, entries: book.entries.length }),
+            t('confirmJoin', {
+              accounts: book.accounts.length,
+              entries: book.entries.length,
+              localAccounts: local.book.accounts.length,
+              localEntries: local.book.entries.length,
+            }),
           )
         )
           return
@@ -101,7 +115,7 @@ export function DriveConnection({ local, sync, busy, runAction, hasImport }: Con
         : t('connect')
   return (
     <div className="drive-options">
-      {!local.family && (
+      {!local.family && !setup && (
         <label>
           {t('syncMode')}
           <select
@@ -120,15 +134,17 @@ export function DriveConnection({ local, sync, busy, runAction, hasImport }: Con
           </select>
         </label>
       )}
-      <p>
-        {mode === 'private'
-          ? t('privateHint')
-          : local.family
-            ? t('familyHint')
-            : join
-              ? t('joinHint')
-              : t('createHint')}
-      </p>
+      {join || mode === 'create' ? (
+        <div className="family-guide">
+          <ol>
+            <li>{join ? t('joinHint') : t('createHint')}</li>
+            <li>{join ? t('pickOriginal') : t('inviteAfterSync')}</li>
+          </ol>
+          <p>{join ? t('joinWarning') : t('createWarning')}</p>
+        </div>
+      ) : (
+        <p>{local.family ? t('familyHint') : t('privateHint')}</p>
+      )}
       {manual && (
         <fieldset className="drive-manual">
           <legend>{t('manualDrive')}</legend>
@@ -209,7 +225,7 @@ export function DriveConnection({ local, sync, busy, runAction, hasImport }: Con
         <Cloud />
         {busy ? t('busy') : buttonLabel}
       </button>
-      {local.family && (
+      {local.family && !setup && (
         <details>
           <summary>{t('linkSettings')}</summary>
           <p>{t('switchHint')}</p>
