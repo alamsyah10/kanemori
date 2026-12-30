@@ -48,18 +48,6 @@ export function DriveSettings({ local, sync, ...connection }: ConnectionProps) {
           ) : (
             <p>{t('sharing')}</p>
           )}
-          <p>{t('sharePhrase')}</p>
-          <a
-            href={
-              'https://docs.google.com/document/d/' +
-              encodeURIComponent(local.family.documentId) +
-              '/edit'
-            }
-            target="_blank"
-            rel="noreferrer"
-          >
-            {t('openDoc')}
-          </a>
         </div>
       )}
       {sync.drive ? (

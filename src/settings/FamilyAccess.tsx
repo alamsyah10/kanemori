@@ -1,6 +1,7 @@
+import { MemberList } from './MemberList'
 import { invitationURL } from '../sync/invitation'
 import { useEffect, useRef, useState } from 'react'
-import { Link2, UserPlus } from 'lucide-react'
+import { Link2, UserPlus, RefreshCw } from 'lucide-react'
 import { t } from '../i18n'
 import { type FamilySharing, type Member, SharingError } from '../sync/familySharing'
 
@@ -89,6 +90,16 @@ export function FamilyAccess({ sharing, ready }: Props) {
     })
   }
 
+  function revoke(member: Member) {
+    if (!ready || busy || !members || !member.emailAddress) return
+    const email = member.emailAddress
+    if (!confirm(t('confirmRevoke', { email }))) return
+    void refresh(async (signal) => {
+      await sharing.revoke(member, signal)
+      return t('revokedEditor', { email })
+    })
+  }
+
   return (
     <div className="family-access" aria-busy={busy}>
       {members && (
@@ -117,7 +128,9 @@ export function FamilyAccess({ sharing, ready }: Props) {
               onChange={(e) => setEmail(e.target.value)}
             />
           </label>
-          <small>{t('inviteHint')}</small>
+          <small>
+            {t('inviteHint')} {t('sharePhrase')}
+          </small>
           <button className="primary" disabled={busy || !ready || !email.trim()}>
             {t('sendInvite')}
           </button>
@@ -130,12 +143,31 @@ export function FamilyAccess({ sharing, ready }: Props) {
           {feedback}
         </div>
       )}
-      {members && <InvitationLink documentId={sharing.documentId} />}
+      {members && (
+        <>
+          <InvitationLink documentId={sharing.documentId} />
+          <MemberList members={members} disabled={busy || !ready} revoke={revoke} />
+        </>
+      )}
       {error && <div role="alert">{error}</div>}
-      {!busy && members === undefined && (
-        <button className="secondary" onClick={() => void refresh()}>
-          {t('reloadAccess')}
-        </button>
+      {members !== null && (
+        <>
+          <button className="secondary" disabled={busy} onClick={() => void refresh()}>
+            <RefreshCw aria-hidden="true" />
+            {t('reloadAccess')}
+          </button>
+          <a
+            href={
+              'https://docs.google.com/document/d/' +
+              encodeURIComponent(sharing.documentId) +
+              '/edit'
+            }
+            target="_blank"
+            rel="noreferrer"
+          >
+            {t('openDoc')}
+          </a>
+        </>
       )}
     </div>
   )

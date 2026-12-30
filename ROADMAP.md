@@ -30,10 +30,9 @@ The [architecture guide](docs/architecture.md) describes A1 through A4. The [CI 
 ## Completed · Family onboarding
 
 - [x] U3.1 · Offer personal setup, family creation and joining on an empty overview in all three languages. Show what will be shared or replaced before confirmation. [First-use tests](tests/landing.spec.ts) cover the offline choices. [Family tests](tests/family.spec.ts) cover creating a shared document, joining and cancelling without replacing local data.
-
 - [x] U3.2 · Let the owner invite an Editor by email from Kanemori. Confirm the address and use the current family document only. [Sharing tests](tests/familySharing.test.ts) cover ownership, duplicate addresses and uncertain writes.
-
 - [x] U3.3 · Open a file-specific invitation from the Drive notification or a copied link. Keep Google authorization and explicit replacement confirmation. [Link tests](tests/invitation.test.ts) cover malformed invitations.
+- [x] U3.4 · Show the owner the current Drive access list and allow confirmed removal of a direct Editor grant. [Family tests](tests/family.spec.ts) cover owner and member views.
 
 ## Make balances easier to trust
 

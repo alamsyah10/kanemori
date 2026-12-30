@@ -61,3 +61,53 @@ it('serializes permission changes and never retries an ambiguous write', async (
     emailAddress: 'member@example.org',
   })
 })
+
+const direct = { ...existing, permissionDetails: [{ inherited: false }] }
+it('only removes a direct, individually granted Editor permission on the active document', async () => {
+  const mock = respond(owner, { permissions: [direct] }, new Response(null, { status: 204 }))
+  await session().revoke(direct, signal)
+  expect(mock.mock.calls[2][0]).toBe(
+    'https://www.googleapis.com/drive/v3/files/' + fileId + '/permissions/456',
+  )
+  expect(mock.mock.calls[2][1]).toMatchObject({
+    method: 'DELETE',
+    headers: { Authorization: 'Bearer owner-token' },
+  })
+})
+it('prevents removals of system, indirect and ambiguous grants', async () => {
+  const mock = respond()
+  for (const member of [
+    { ...direct, role: 'owner' },
+    { ...direct, role: 'reader' },
+    { ...direct, pendingOwner: true },
+    { ...direct, type: 'group' },
+    { ...direct, type: 'anyone' },
+    { ...direct, deleted: true },
+    { ...direct, id: '../abc' },
+    { ...direct, permissionDetails: [{ inherited: true }] },
+    existing,
+  ])
+    await expect(session().revoke(member, signal)).rejects.toThrow('accessChanged')
+  expect(mock).not.toHaveBeenCalled()
+})
+it('lists incomplete permission details without treating them as direct access', async () => {
+  const incomplete = { ...existing, permissionDetails: [{}] }
+  const mock = respond(owner, { permissions: [incomplete, direct] })
+  const api = session()
+  const members = await api.access(signal)
+  expect(members).toEqual([incomplete, direct])
+  await expect(api.revoke(members![0], signal)).rejects.toThrow('accessChanged')
+  expect(mock).toHaveBeenCalledTimes(2)
+})
+it('checks for a stale target, lost ownership or changed role before deleting', async () => {
+  const mock = respond(
+    owner,
+    { permissions: [{ ...direct, emailAddress: 'different@example.org' }] },
+    owner,
+    { permissions: [{ ...direct, role: 'owner' }] },
+    { ...owner, ownedByMe: false },
+  )
+  for (const key of ['accessChanged', 'accessChanged', 'sharingDenied'])
+    await expect(session().revoke(direct, signal)).rejects.toThrow(key)
+  expect(mock.mock.calls.every(([, init]) => init.method !== 'DELETE')).toBe(true)
+})

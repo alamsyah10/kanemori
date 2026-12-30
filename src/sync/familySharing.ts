@@ -7,12 +7,29 @@ const permission = z.object({
   type: z.string(),
   role: z.string(),
   emailAddress: z.string().optional(),
+  pendingOwner: z.boolean().optional(),
+  deleted: z.boolean().optional(),
+  permissionDetails: z.array(z.object({ inherited: z.boolean().optional() })).optional(),
 })
 const page = z.object({
   permissions: z.array(permission),
   nextPageToken: z.string().optional(),
 })
 export type Member = z.infer<typeof permission>
+// Leave indirect, ambiguous and administrative permissions to Google Drive.
+export function removable(member: Member) {
+  return (
+    member.type === 'user' &&
+    member.role === 'writer' &&
+    !!member.emailAddress &&
+    !member.pendingOwner &&
+    !member.deleted &&
+    /^[a-zA-Z0-9_-]+$/.test(member.id) &&
+    !!member.permissionDetails?.length &&
+    member.permissionDetails.every((detail) => detail.inherited === false)
+  )
+}
+
 export class SharingError extends Error {
   constructor(
     readonly key:
@@ -21,6 +38,7 @@ export class SharingError extends Error {
       | 'sharingDenied'
       | 'invalidEmail'
       | 'existingAccess'
+      | 'accessChanged'
       | 'sharingBusy'
       | 'sharingUncertain',
   ) {
@@ -65,7 +83,8 @@ export class FamilySharing {
 
     const members: Member[] = []
     const params = new URLSearchParams({
-      fields: 'nextPageToken,permissions(id,type,role,emailAddress)',
+      fields:
+        'nextPageToken,permissions(id,type,role,emailAddress,pendingOwner,deleted,permissionDetails(inherited))',
       pageSize: '100',
     })
     const seen = new Set<string>()
@@ -97,6 +116,18 @@ export class FamilySharing {
     } finally {
       this.writing = false
     }
+  }
+
+  async revoke(selected: Member, signal: AbortSignal) {
+    if (!removable(selected)) throw new SharingError('accessChanged')
+    await this.change(signal, async (members) => {
+      const actual = members.find((member) => member.id === selected.id)
+      if (!actual || actual.emailAddress !== selected.emailAddress || !removable(actual))
+        throw new SharingError('accessChanged')
+      return this.request('/permissions/' + encodeURIComponent(actual.id), signal, {
+        method: 'DELETE',
+      })
+    })
   }
 
   async invite(address: string, signal: AbortSignal) {
