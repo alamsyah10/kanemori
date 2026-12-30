@@ -320,3 +320,56 @@ i {
   box-shadow: 0 8px 30px #1112;
   min-width: max-content;
 }
+
+.getting-started {
+  grid-template-columns: minmax(0, 1fr);
+  display: grid;
+  padding: clamp(16px, 2vw, 24px);
+}
+.start-paths {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.start-paths button {
+  text-align: left;
+  background: white;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  gap: 12px;
+}
+.start-paths button:hover {
+  border-color: var(--accent);
+}
+.start-paths svg {
+  color: var(--accent);
+}
+.start-paths svg:first-child {
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  border-radius: 12px;
+  background: var(--light);
+}
+.start-paths span {
+  flex: 1;
+}
+.start-paths small {
+  margin-top: 4px;
+  color: #526963;
+}
+.getting-started .link {
+  justify-self: start;
+  min-height: 28px;
+}
+@media (max-width: 900px) {
+  .start-paths {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .start-paths button {
+    padding: 12px;
+    gap: 8px;
+  }
+}

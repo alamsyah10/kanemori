@@ -27,6 +27,10 @@ The [architecture guide](docs/architecture.md) describes A1 through A4. The [CI 
 
 - [x] U2.1 · Hide host-provided Google settings, ask for the Drive passphrase next to the connection button and load sign-in only on request. Keep manual setup available for self-hosting. [Connection tests](tests/drive.spec.ts) cover the private flow and [family tests](tests/family.spec.ts) cover creation, joining and reconnection.
 
+## Completed · Family onboarding
+
+- [x] U3.1 · Offer personal setup, family creation and joining on an empty overview in all three languages. Show what will be shared or replaced before confirmation. [First-use tests](tests/landing.spec.ts) cover the offline choices. [Family tests](tests/family.spec.ts) cover creating a shared document, joining and cancelling without replacing local data.
+
 ## Make balances easier to trust
 
 ### F1 · Settle a bill across payday

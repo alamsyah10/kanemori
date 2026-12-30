@@ -24,7 +24,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. On the first visit, choose **Mulai sekarang** to open a personal ledger or **Coba demo** to try a separate ledger with fictional transactions. No account, API key, or database service is required.
+Open the local URL printed by Vite. On the first visit, choose **Mulai sekarang** to open a personal ledger or **Coba demo** to try a separate ledger with fictional transactions. You can record transactions locally without an account, API key or database service.
 
 To try offline mode, build and serve the production app.
 
@@ -38,6 +38,18 @@ Open [http://127.0.0.1:4173](http://127.0.0.1:4173). A release archive that alre
 > **Keep the same browser profile and site address for everyday use.** Development, local production, and hosted URLs use separate browser storage. Export a backup before switching between them.
 
 ## Using Kanemori
+
+### Choose how to start
+
+An empty personal ledger shows three choices on the overview screen after **Mulai sekarang**.
+
+- **Gunakan sendiri** opens the account form. Enter a name and opening balance. This also works offline.
+- **Buat buku keluarga** opens the owner guide. Choose a family passphrase and connect Google Drive. After sync, open the document to invite an Editor. Share the passphrase privately through a separate channel.
+- **Gabung keluarga** opens the member guide. Use the passphrase from the owner and the Google account invited as an Editor. Select the original shared document in Drive.
+
+To restore a backup or connect a personal Drive account, use the link below the choices. Existing users can still open **Pengaturan → Google Drive**. A linked family ledger skips these choices even when empty.
+
+**Before sharing or joining**, back up any existing personal records. Creating a family ledger includes the entire current book. Joining replaces the local book after confirmation. Compare both ledgers’ account and entry counts in the prompt. Cancel to keep the current book.
 
 Returning visitors go straight to their last ledger. Open **Pengaturan → Tentang Kanemori** or append `?welcome` to the app URL to revisit the public introduction without switching ledgers.
 
@@ -135,9 +147,9 @@ Two people can add and edit transactions in the same ledger with their own Googl
 
 #### Connect devices
 
-- **Owner** — Back up the source ledger first. Open the personal ledger, select **Keluarga · buat buku baru** under **Google Drive** and enter a new family passphrase. Choose **Buat buku keluarga**, review the confirmation and sign in. This makes the entire current ledger available to the family.
+- **Owner** — Back up the source ledger first. Choose **Buat buku keluarga** on an empty overview or **Keluarga · buat buku baru** in Google Drive settings. Enter a new family passphrase. Choose **Buat buku keluarga**, review the confirmation and sign in. This makes the entire current ledger available to the family.
 - **Share once** — Wait for **Tersinkron**, then use **Buka dokumen untuk berbagi**. In Google's Share dialog, invite the other Google account as an **Editor**. Communicate the family passphrase privately. Never share a Google password.
-- **All other devices** — Back up any existing local data. Start from the personal ledger and select **Keluarga · gabung buku**. Enter the same family passphrase. Choose **Pilih buku di Drive**, sign in with the device owner's account, then select the original document. Confirm the ledger counts. Joining replaces the device's entire local personal ledger. A Drive copy has a different ID and cannot be used for sync.
+- **All other devices** — Back up any existing local data. Choose **Gabung keluarga** on an empty overview or select **Keluarga · gabung buku** in Google Drive settings. Enter the same family passphrase. Choose **Pilih buku di Drive**, sign in with the device owner's account, then select the original document. Confirm the ledger counts. Joining replaces the device's entire local personal ledger. A Drive copy has a different ID and cannot be used for sync.
 - **Daily use** — The app saves locally first. While connected, it checks after edits, on returning to the tab, and about every 30 seconds while visible. A form being edited pauses automatic sync. Wait for **Tersinkron** before closing the app. Reconnect with your own Google account and the family passphrase after reload or expiry. Use **Sinkronkan** for an immediate check.
 
 Separate edits are merged by record ID against the last common snapshot. If both people change the same record differently, a deletion conflicts with an edit, or the result would be invalid, sync stops. Download both versions before choosing a whole ledger. Those conflict downloads are unencrypted. Re-enter missing changes manually. A precondition on the [Docs revision](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/batchUpdate) prevents concurrent writes from silently overwriting a newer revision. Retry sync after a rejected write.

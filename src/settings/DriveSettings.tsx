@@ -11,18 +11,25 @@ export function DriveSettings({ local, sync, ...connection }: ConnectionProps) {
         : t('driveDisconnected')
       : message(sync.status)
   return (
-    <section className="rule">
-      <h3>{t('driveOptional')}</h3>
-      <p
-        className={sync.status.startsWith('Tersinkron') ? 'drive-status synced' : 'drive-status'}
-        role="status"
-      >
-        {status}
-      </p>
-      {local.family && (
+    <section className={connection.setup ? 'family-setup' : 'rule'}>
+      {!connection.setup && <h3>{t('driveOptional')}</h3>}
+      {connection.setup && !local.family && (
+        <h3>{connection.setup === 'create' ? t('createBook') : t('joinBook')}</h3>
+      )}
+      {(!connection.setup || local.family) && (
+        <p
+          className={sync.status.startsWith('Tersinkron') ? 'drive-status synced' : 'drive-status'}
+          role="status"
+        >
+          {status}
+        </p>
+      )}
+      {local.family && sync.drive && connection.setup === 'join' && <p>{t('joinedFamily')}</p>}
+      {local.family && connection.setup !== 'join' && (
         <div className="box">
           <b>{t('familyTitle')}</b>
           <p>{t('sharing')}</p>
+          <p>{t('sharePhrase')}</p>
           <a
             href={
               'https://docs.google.com/document/d/' +
@@ -38,16 +45,18 @@ export function DriveSettings({ local, sync, ...connection }: ConnectionProps) {
       )}
       {sync.drive ? (
         <>
-          <div className="actions">
-            <button className="secondary" onClick={sync.sync}>
-              <RefreshCw />
-              {t('sync')}
-            </button>
-            <button className="secondary" onClick={sync.disconnect}>
-              <CloudOff />
-              {t('disconnect')}
-            </button>
-          </div>
+          {!connection.setup && (
+            <div className="actions">
+              <button className="secondary" onClick={sync.sync}>
+                <RefreshCw />
+                {t('sync')}
+              </button>
+              <button className="secondary" onClick={sync.disconnect}>
+                <CloudOff />
+                {t('disconnect')}
+              </button>
+            </div>
+          )}
           {sync.conflicts.length > 0 && (
             <div className="box">
               <b>{t('chooseVersion')}</b>

@@ -8,10 +8,12 @@ export const nav = {
   reports: ['Laporan', ChartPie],
 } as const
 export type Page = keyof typeof nav
+export type FamilySetup = 'create' | 'join'
 export type Screen =
   | { kind: 'account'; item?: Account }
   | { kind: 'entry'; item: Entry }
-  | { kind: 'tools' | 'detail' | 'period' | 'accounts' }
+  | { kind: 'tools'; setup?: FamilySetup }
+  | { kind: 'detail' | 'period' | 'accounts' }
 
 export type Navigation = {
   visit: (page: Page, filter?: string) => void
