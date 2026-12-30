@@ -102,3 +102,47 @@ test.describe('without JavaScript', () => {
     )
   })
 })
+
+test('the empty ledger offers three localized paths offline without starting Google', async ({
+  page,
+  context,
+}) => {
+  let requests = 0
+  page.on('request', (request) => {
+    if (new URL(request.url()).hostname.endsWith('google.com')) requests++
+  })
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.goto('./')
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller)
+  await context.setOffline(true)
+  await page.getByRole('button', { name: 'Mulai sekarang' }).click()
+  const paths = page.locator('.start-paths')
+  const dialog = page.getByRole('dialog')
+  for (const [lang, solo, create, join] of [
+    ['id', 'Gunakan sendiri', 'Buat buku keluarga', 'Gabung keluarga'],
+    ['en', 'Use on my own', 'Create family ledger', 'Join a family ledger'],
+    ['ja', '自分で使う', '共有家計簿を作成', '共有家計簿に参加'],
+  ]) {
+    await page.locator('.getting-started .link').click()
+    await expect(dialog.locator('#pick')).toHaveCount(1)
+    await dialog.locator('select').first().selectOption(lang)
+    await page.keyboard.press('Escape')
+    await expect(paths.getByRole('button', { name: solo })).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+    for (const name of [create, join]) {
+      await paths.getByRole('button', { name, exact: true }).click()
+      await expect(dialog.getByRole('heading', { name, exact: true })).toBeVisible()
+      await expect(dialog.locator('.family-guide li')).toHaveCount(2)
+      await expect(dialog.locator('#drive-pass')).toHaveValue('')
+      await expect(dialog.locator('select')).toHaveCount(0)
+      await expect(dialog.locator('#pick')).toHaveCount(0)
+      expect(await dialog.evaluate((d) => d.scrollWidth - d.clientWidth)).toBeLessThanOrEqual(1)
+      await dialog.locator('#drive-pass').fill('discard this phrase')
+      await page.keyboard.press('Escape')
+    }
+  }
+  expect(requests).toBe(0)
+  await paths.getByRole('button', { name: '自分で使う' }).click()
+  await expect(dialog.locator('form')).toBeVisible()
+  await expect(dialog.locator('#drive-pass')).toHaveCount(0)
+})

@@ -19,8 +19,8 @@ async function configure(page: Page, join: boolean) {
   if (join && !defaults.key) await page.getByLabel('API key Google Picker').fill(testKey)
 }
 
-async function fakeGoogle(p: Page, who: string, cloud: MockDocs) {
-  p.on('dialog', (d) => d.accept())
+async function fakeGoogle(p: Page, who: string, cloud: MockDocs, accept = true) {
+  if (accept) p.on('dialog', (d) => d.accept())
   await p.route('https://accounts.google.com/gsi/client', (route) =>
     route.fulfill({
       contentType: 'application/javascript',
@@ -148,5 +148,97 @@ test('two Google identities share one encrypted ledger and can both edit from la
     )
   } finally {
     await phone.close()
+  }
+})
+
+async function createEmptyFamily(owner: Page) {
+  await personal(owner)
+  await owner.getByRole('button', { name: 'Buat buku keluarga' }).click()
+  const dialog = owner.getByRole('dialog')
+  await expect(dialog).toContainText('Seluruh buku pribadi')
+  await configure(owner, false)
+  await pwd(owner).fill(pass)
+  await dialog.getByRole('button', { name: 'Buat buku keluarga' }).click()
+  await synced(owner)
+  return dialog
+}
+
+test('new users can create an empty family ledger and join it without visiting settings', async ({
+  browser,
+  page: owner,
+}) => {
+  const cloud = new MockDocs()
+  const phone = await browser.newPage({ viewport: { width: 360, height: 780 } })
+  try {
+    await fakeGoogle(owner, 'owner-token', cloud)
+    await fakeGoogle(phone, 'spouse-token', cloud)
+    const dialog = await createEmptyFamily(owner)
+    await expect(dialog.getByRole('button', { name: 'Putuskan' })).toHaveCount(0)
+    await expect(dialog).toContainText('terpisah dari undangan')
+    await expect(dialog.getByRole('link', { name: /Buka dokumen/ })).toBeVisible()
+    await dialog.getByRole('button', { name: 'Selesai' }).click()
+    await expect(owner.locator('.getting-started')).toHaveCount(0)
+    await personal(phone)
+    await phone.getByRole('button', { name: 'Gabung keluarga' }).click()
+    await expect(phone.getByRole('dialog')).toContainText('Data tidak digabung')
+    await configure(phone, true)
+    await pwd(phone).fill(pass)
+    await phone.getByRole('button', { name: 'Pilih buku di Drive' }).click()
+    await phone.getByText('Mock Picker', { exact: true }).click()
+    await synced(phone)
+    await expect(phone.getByRole('dialog')).toContainText('Buku keluarga sudah terhubung')
+    await expect(phone.getByRole('link', { name: /Buka dokumen/ })).toHaveCount(0)
+    await phone.reload()
+    await expect(phone.getByText(/Buku keluarga tersimpan lokal/)).toBeVisible()
+    await expect(phone.locator('.getting-started')).toHaveCount(0)
+    await settings(phone)
+    await expect(phone.getByRole('button', { name: 'Sambungkan kembali' })).toBeVisible()
+    expect(cloud.writes).toBe(1)
+  } finally {
+    await phone.close()
+  }
+})
+
+test('cancelling a join preserves the existing ledger and the shared document', async ({
+  browser,
+  page,
+}) => {
+  const owner = await browser.newPage()
+  const cloud = new MockDocs()
+  try {
+    await fakeGoogle(owner, 'owner-token', cloud)
+    await createEmptyFamily(owner)
+    await fakeGoogle(page, 'spouse-token', cloud, false)
+    await personal(page)
+    await page.getByRole('button', { name: 'Gunakan sendiri' }).click()
+    await page.getByLabel('Nama rekening').fill('Pribadi Uji')
+    await page.getByLabel('Saldo awal').fill('6750')
+    await save(page)
+    await expect(page.locator('.scene strong')).toHaveText('¥6.750')
+    await expect(page.locator('.getting-started')).toHaveCount(0)
+    await settings(page)
+    await page.getByLabel('Jenis sinkronisasi').selectOption('join')
+    await expect(page.locator('dialog')).toContainText('Data tidak digabung')
+    await configure(page, true)
+    await pwd(page).fill(pass)
+    await page.getByRole('button', { name: 'Pilih buku di Drive' }).click()
+    let prompt = ''
+    page.once('dialog', async (d) => {
+      prompt = d.message()
+      await d.dismiss()
+    })
+    await page.getByText('Mock Picker', { exact: true }).click()
+    await expect.poll(() => prompt).toContain('Buku keluarga berisi 0 rekening')
+    expect(prompt).toContain('Buku pribadi di perangkat ini berisi 1 rekening')
+    await expect(page.getByRole('button', { name: 'Pilih buku di Drive' })).toBeEnabled()
+    await close(page)
+    await page.reload()
+    await expect(page.locator('.accounts')).toContainText('Pribadi Uji')
+    await expect(page.locator('.scene strong')).toHaveText('¥6.750')
+    await settings(page)
+    await expect(page.getByLabel('Jenis sinkronisasi')).toHaveValue('private')
+    expect(cloud.writes).toBe(1)
+  } finally {
+    await owner.close()
   }
 })
