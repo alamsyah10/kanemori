@@ -31,6 +31,8 @@ The [architecture guide](docs/architecture.md) describes A1 through A4. The [CI 
 
 - [x] U3.1 · Offer personal setup, family creation and joining on an empty overview in all three languages. Show what will be shared or replaced before confirmation. [First-use tests](tests/landing.spec.ts) cover the offline choices. [Family tests](tests/family.spec.ts) cover creating a shared document, joining and cancelling without replacing local data.
 
+- [x] U3.2 · Let the owner invite an Editor by email from Kanemori. Confirm the address and use the current family document only. [Sharing tests](tests/familySharing.test.ts) cover ownership, duplicate addresses and uncertain writes.
+
 ## Make balances easier to trust
 
 ### F1 · Settle a bill across payday

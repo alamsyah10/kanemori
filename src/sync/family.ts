@@ -1,3 +1,4 @@
+import { FamilySharing } from './familySharing'
 import { remoteSnapshot, type SyncProvider, type SyncResult } from './provider'
 import { gzipSync, gunzipSync, strFromU8, strToU8 } from 'fflate'
 import { validate } from '../domain'
@@ -69,6 +70,7 @@ async function open(id: string, text: string, password: string): Promise<Snapsho
 export class Family implements SyncProvider {
   readonly pollIntervalMs = 30_000
   private cache?: State
+  sharing?: FamilySharing
   private constructor(
     private token: string,
     private password: string,
@@ -114,6 +116,7 @@ export class Family implements SyncProvider {
     const data = snapshot(local)
     if (!Object.keys(data.clock).length) data.clock = { [local.device]: 1 }
     await session.write(fresh.revisionId!, end, data)
+    session.sharing = new FamilySharing(token, session.documentId)
     return { session, data }
   }
   static async join(token: string, password: string, id: string) {
@@ -137,6 +140,7 @@ export class Family implements SyncProvider {
     const doc = await this.get()
     const { text, end } = content(doc)
     const data = await open(this.documentId, text, this.password)
+    this.sharing ??= new FamilySharing(this.token, this.documentId)
     return (this.cache = { revision: doc.revisionId!, end, snapshot: data })
   }
   private async write(revision: string, end: number, data: Snapshot) {

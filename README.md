@@ -44,7 +44,7 @@ Open [http://127.0.0.1:4173](http://127.0.0.1:4173). A release archive that alre
 An empty personal ledger shows three choices on the overview screen after **Mulai sekarang**.
 
 - **Gunakan sendiri** opens the account form. Enter a name and opening balance. This also works offline.
-- **Buat buku keluarga** opens the owner guide. Choose a family passphrase and connect Google Drive. After sync, open the document to invite an Editor. Share the passphrase privately through a separate channel.
+- **Buat buku keluarga** opens the owner guide. Choose a family passphrase and connect Google Drive. After sync, enter a Google account email to invite an Editor. Share the passphrase privately through a separate channel.
 - **Gabung keluarga** opens the member guide. Use the passphrase from the owner and the Google account invited as an Editor. Select the original shared document in Drive.
 
 To restore a backup or connect a personal Drive account, use the link below the choices. Existing users can still open **Pengaturan → Google Drive**. A linked family ledger skips these choices even when empty.
@@ -148,7 +148,7 @@ Two people can add and edit transactions in the same ledger with their own Googl
 #### Connect devices
 
 - **Owner** — Back up the source ledger first. Choose **Buat buku keluarga** on an empty overview or **Keluarga · buat buku baru** in Google Drive settings. Enter a new family passphrase. Choose **Buat buku keluarga**, review the confirmation and sign in. This makes the entire current ledger available to the family.
-- **Share once** — Wait for **Tersinkron**, then use **Buka dokumen untuk berbagi**. In Google's Share dialog, invite the other Google account as an **Editor**. Communicate the family passphrase privately. Never share a Google password.
+- **Share once** — Wait for **Tersinkron**. In **Undang anggota keluarga**, enter the other Google account email, choose **Kirim undangan** and verify the address before confirming. Google Drive grants Editor access to the entire encrypted document and sends its own notification. For manual sharing, use **Buka dokumen untuk berbagi**. If a request times out, check the Drive access list before retrying. Communicate the family passphrase privately. Never share a Google password.
 - **All other devices** — Back up any existing local data. Choose **Gabung keluarga** on an empty overview or select **Keluarga · gabung buku** in Google Drive settings. Enter the same family passphrase. Choose **Pilih buku di Drive**, sign in with the device owner's account, then select the original document. Confirm the ledger counts. Joining replaces the device's entire local personal ledger. A Drive copy has a different ID and cannot be used for sync.
 - **Daily use** — The app saves locally first. While connected, it checks after edits, on returning to the tab, and about every 30 seconds while visible. A form being edited pauses automatic sync. Wait for **Tersinkron** before closing the app. Reconnect with your own Google account and the family passphrase after reload or expiry. Use **Sinkronkan** for an immediate check.
 

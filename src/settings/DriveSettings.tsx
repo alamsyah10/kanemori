@@ -1,9 +1,15 @@
+import { Family } from '../sync/family'
+import { FamilyAccess } from './FamilyAccess'
 import { t, message, locale } from '../i18n'
 import { CloudOff, RefreshCw } from 'lucide-react'
 import { download } from '../storage'
 import { DriveConnection, type ConnectionProps } from './DriveConnection'
 
 export function DriveSettings({ local, sync, ...connection }: ConnectionProps) {
+  const sharing =
+    sync.drive instanceof Family && sync.drive.documentId === local.family?.documentId
+      ? sync.drive.sharing
+      : undefined
   const status =
     sync.status === 'Lokal'
       ? sync.drive
@@ -28,7 +34,14 @@ export function DriveSettings({ local, sync, ...connection }: ConnectionProps) {
       {local.family && connection.setup !== 'join' && (
         <div className="box">
           <b>{t('familyTitle')}</b>
-          <p>{t('sharing')}</p>
+          {sharing ? (
+            <FamilyAccess
+              sharing={sharing}
+              ready={sync.status.startsWith('Tersinkron') && !sync.conflicts.length}
+            />
+          ) : (
+            <p>{t('sharing')}</p>
+          )}
           <p>{t('sharePhrase')}</p>
           <a
             href={

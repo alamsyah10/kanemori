@@ -54,6 +54,14 @@ async function fakeGoogle(p: Page, who: string, cloud: MockDocs, accept = true) 
     }}`,
     }),
   )
+  await p.route('https://www.googleapis.com/drive/v3/files/**', (route) => {
+    const url = new URL(route.request().url())
+    const owner = who === 'owner-token'
+    const json = url.pathname.endsWith('/permissions')
+      ? { permissions: [] }
+      : { id: fileId, ownedByMe: owner, capabilities: { canShare: true } }
+    return route.fulfill({ json })
+  })
   await p.route('https://docs.googleapis.com/**', (route) => {
     const request = route.request()
     const { status, body } = cloud.call(
@@ -241,4 +249,43 @@ test('cancelling a join preserves the existing ledger and the shared document', 
   } finally {
     await owner.close()
   }
+})
+
+test('owner confirms a single Editor invitation without sending the ledger or passphrase', async ({
+  page,
+}) => {
+  const cloud = new MockDocs()
+  await fakeGoogle(page, 'owner-token', cloud, false)
+  const writes: { url: string; body: unknown }[] = []
+  await page.route('https://www.googleapis.com/drive/v3/files/*/permissions?*', async (route) => {
+    const req = route.request()
+    if (req.method() !== 'POST') return route.fallback()
+    expect(req.headers().authorization).toBe('Bearer owner-token')
+    writes.push({ url: req.url(), body: req.postDataJSON() })
+    return route.fulfill({ json: { id: '123' } })
+  })
+  page.once('dialog', (d) => d.accept())
+  const dialog = await createEmptyFamily(page)
+  const address = 'member@example.org'
+  await dialog.getByLabel('Email akun Google anggota').fill(address)
+  const send = dialog.getByRole('button', { name: 'Kirim undangan' })
+  page.once('dialog', (d) => d.dismiss())
+  await send.click()
+  expect(writes).toHaveLength(0)
+  let question = ''
+  page.once('dialog', (d) => {
+    question = d.message()
+    return d.accept()
+  })
+  await send.click()
+  await expect(dialog).toContainText('Drive memberi akses Editor')
+  expect(question).toContain(address)
+  expect(writes).toHaveLength(1)
+  const url = new URL(writes[0].url)
+  expect(url.pathname).toBe('/drive/v3/files/' + fileId + '/permissions')
+  expect(url.searchParams.get('sendNotificationEmail')).toBe('true')
+  expect(writes[0].body).toEqual({ type: 'user', role: 'writer', emailAddress: address })
+  expect(decodeURIComponent(writes[0].url)).not.toContain(pass)
+  expect(cloud.writes).toBe(1)
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(address)
 })
