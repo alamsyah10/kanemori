@@ -72,7 +72,7 @@ test('phone: navigate, transfer, export and restore offline', async ({
   await p.getByText('Ganti data pribadi', { exact: true }).click()
   await expect(balance).toHaveText(expected)
   await openTools(p)
-  const pass = p.getByLabel('Frasa sandi untuk JSON atau Drive')
+  const pass = p.getByLabel('Frasa sandi cadangan JSON')
   await pass.fill('ini contoh frasa panjang')
   const second = p.waitForEvent('download')
   await p.getByRole('button', { name: 'JSON', exact: true }).click()

@@ -3,13 +3,22 @@ import { CloudOff, RefreshCw } from 'lucide-react'
 import { download } from '../storage'
 import { DriveConnection, type ConnectionProps } from './DriveConnection'
 
-type DriveProps = ConnectionProps & { error: string }
-
-export function DriveSettings({ local, sync, error, ...connection }: DriveProps) {
+export function DriveSettings({ local, sync, ...connection }: ConnectionProps) {
+  const status =
+    sync.status === 'Lokal'
+      ? sync.drive
+        ? t('driveConnected')
+        : t('driveDisconnected')
+      : message(sync.status)
   return (
     <section className="rule">
       <h3>{t('driveOptional')}</h3>
-      <p role="status">{message(sync.status)}</p>
+      <p
+        className={sync.status.startsWith('Tersinkron') ? 'drive-status synced' : 'drive-status'}
+        role="status"
+      >
+        {status}
+      </p>
       {local.family && (
         <div className="box">
           <b>{t('familyTitle')}</b>
@@ -27,7 +36,6 @@ export function DriveSettings({ local, sync, error, ...connection }: DriveProps)
           </a>
         </div>
       )}
-      {error && <div className="notice">{message(error)}</div>}
       {sync.drive ? (
         <>
           <div className="actions">

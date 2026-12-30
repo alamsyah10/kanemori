@@ -113,23 +113,31 @@ The included [GitHub Pages workflow](.github/workflows/pages.yml) is an optional
 
 Opening the same URL on two devices does not synchronize their ledgers. For occasional transfers, export encrypted JSON and restore it on the other device. For ongoing sync, choose a shared family ledger or private sync for one account.
 
+### Connect from Kanemori
+
+1. In your personal ledger, open **Pengaturan → Google Drive**. Select private sync, create a family ledger or join an existing one.
+2. Enter the ledger passphrase under **Frasa sandi enkripsi Drive** (at least 12 characters). Use the existing passphrase when reconnecting. This field is separate from the optional JSON backup passphrase. Changing sync modes clears the Drive field.
+3. Choose **Hubungkan dengan Google**, **Buat buku keluarga**, **Pilih buku di Drive** or **Sambungkan kembali** as appropriate. Kanemori loads Google sign-in on demand. If the browser needs another click to open the popup, follow the prompt. Check for **Tersinkron** before switching devices.
+
+If your host provides the Google settings, you can skip the Google Cloud instructions below. **Konfigurasi Google manual** appears only for missing configuration. Private sync, creation and reconnection use the OAuth client ID. Joining a shared document also needs a Google Picker key and a numeric project number.
+
 ### Shared family ledger for two Google accounts
 
 Two people can add and edit transactions in the same ledger with their own Google accounts. Kanemori stores an encrypted snapshot in a normal Google Doc in the owner's Drive. Both people use Kanemori to read and edit the ledger. Let Kanemori manage the document contents, including the first line. Keep **General access** set to **Restricted**.
 
-#### One-time setup
+#### One-time setup for hosts
 
 1. In one [Google Cloud project](https://console.cloud.google.com/), enable the **Google Drive API**, **Google Docs API**, and **Google Picker API**. Copy its numeric **Project number**.
 2. In [Google Auth Platform](https://console.cloud.google.com/auth/overview), configure branding, choose **External** and add both Google accounts under **Audience → Test users** while testing. In **Data Access**, add `https://www.googleapis.com/auth/drive.file`. This scope covers files created or explicitly opened with this app. The separate private mode uses `drive.appdata`.
 3. In **Clients**, create a **Web application** OAuth client with the exact site origin under **Authorized JavaScript origins**, e.g. `https://example.pages.dev`. Omit paths and trailing slashes. Keep the client ID. The popup flow needs no client secret.
 4. In [Credentials](https://console.cloud.google.com/apis/credentials), create a dedicated browser API key. Restrict **Websites** to your app's origin with a wildcard path, e.g. `https://example.pages.dev/*`, and `https://docs.google.com/*` for the Picker iframe. Restrict the key to **Google Picker API** and **Google Drive API**. Follow the [Google Picker setup](https://developers.google.com/workspace/drive/picker/guides/web-picker-sample).
-5. Enter the public settings in the app. Hosts can optionally supply `VITE_GOOGLE_CLIENT_ID`, `VITE_GOOGLE_PROJECT_NUMBER` and `VITE_GOOGLE_PICKER_KEY` at build time. All Vite client variables are visible to visitors. Never put a client secret, access token, or ledger passphrase there.
+5. Set `VITE_GOOGLE_CLIENT_ID`, `VITE_GOOGLE_PROJECT_NUMBER` and `VITE_GOOGLE_PICKER_KEY` from the same project at build time and redeploy. Configured values take precedence over old browser settings. Only missing fields use manual values from this browser. All Vite client variables are visible to visitors. Never put a client secret, access token, or ledger passphrase there.
 
 #### Connect devices
 
-- **Owner** — Back up the source ledger first. Switch to the personal ledger, open settings and enter a new, strong family passphrase of at least 12 characters. Under **Google Drive**, select **Keluarga · buat buku baru** and enter the client ID. Load Google sign-in if prompted, then choose **Buat buku keluarga** and sign in. This makes the entire current ledger available to the family.
+- **Owner** — Back up the source ledger first. Open the personal ledger, select **Keluarga · buat buku baru** under **Google Drive** and enter a new family passphrase. Choose **Buat buku keluarga**, review the confirmation and sign in. This makes the entire current ledger available to the family.
 - **Share once** — Wait for **Tersinkron**, then use **Buka dokumen untuk berbagi**. In Google's Share dialog, invite the other Google account as an **Editor**. Communicate the family passphrase privately. Never share a Google password.
-- **All other devices** — Back up any existing local data. Start from the personal ledger and select **Keluarga · gabung buku**. Enter the same family passphrase, client ID, project number, and restricted Picker key. Click **Muat login Google** if needed and **Pilih buku di Drive**, sign in with the device owner's account, then select the original document. Confirm the ledger counts. Joining replaces the device's entire local personal ledger. A Drive copy has a different ID and cannot be used for sync.
+- **All other devices** — Back up any existing local data. Start from the personal ledger and select **Keluarga · gabung buku**. Enter the same family passphrase. Choose **Pilih buku di Drive**, sign in with the device owner's account, then select the original document. Confirm the ledger counts. Joining replaces the device's entire local personal ledger. A Drive copy has a different ID and cannot be used for sync.
 - **Daily use** — The app saves locally first. While connected, it checks after edits, on returning to the tab, and about every 30 seconds while visible. A form being edited pauses automatic sync. Wait for **Tersinkron** before closing the app. Reconnect with your own Google account and the family passphrase after reload or expiry. Use **Sinkronkan** for an immediate check.
 
 Separate edits are merged by record ID against the last common snapshot. If both people change the same record differently, a deletion conflicts with an edit, or the result would be invalid, sync stops. Download both versions before choosing a whole ledger. Those conflict downloads are unencrypted. Re-enter missing changes manually. A precondition on the [Docs revision](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/batchUpdate) prevents concurrent writes from silently overwriting a newer revision. Retry sync after a rejected write.
@@ -145,8 +153,8 @@ Private sync stores encrypted snapshots in the Google Drive application data fol
 
 1. Enable the Google Drive API in a [Google Cloud project](https://console.cloud.google.com/). Configure the consent screen and add test users if the project is in testing. Request the `https://www.googleapis.com/auth/drive.appdata` scope.
 2. Create an OAuth client of type **Web application**. Add each site origin under **Authorized JavaScript origins**, for example `https://example.pages.dev`. Omit paths and trailing slashes. Use the public client ID only. Never put an OAuth client secret in frontend code.
-3. Back up both devices. On the first device, open the personal ledger, enter a strong passphrase in settings, and supply the client ID under **Google Drive**. Select **Muat login Google**, then **Hubungkan dan sinkronkan**. Wait for **Tersinkron**.
-4. Start with an empty personal ledger on the second device. Connect with the same account, client ID, and passphrase. Importing separate copies on both devices can create a conflict.
+3. Back up both devices. On the first device, open your personal ledger, select **Pribadi** under **Google Drive** and enter your Drive passphrase. Select **Hubungkan dengan Google**. Wait for **Tersinkron**.
+4. Start with an empty personal ledger on the second device. Use the same site, Google account and Drive passphrase. Importing separate copies on both devices can create a conflict.
 5. Sync runs after edits and periodically while the app is active. Check the status before switching devices. Reconnect after reloading the page or when the Google session expires.
 
 If both devices change independently, Kanemori prompts for one complete version. Download both versions before choosing and reapply any missing changes manually. Conflict downloads are unencrypted JSON. Kanemori cannot recover a lost passphrase.
@@ -169,5 +177,7 @@ npm run test:browser
 ```
 
 Vitest covers accounting rules, pay periods, encrypted backups, and sync with simulated Drive and Docs APIs. Playwright exercises the production build at desktop and mobile viewport sizes. Live Google authentication requires a configured OAuth client.
+
+To exercise the hosted flow locally, set the three `VITE_GOOGLE_*` values above to test values (e.g. `12345-demo.apps.googleusercontent.com`, `12345`, `demo-key` respectively) in the same shell for the build and browser tests. Run `npm run build` followed by `npm run test:browser -- tests/drive.spec.ts tests/family.spec.ts`. Leave the values unset for manual setup or remove just the Picker key for partial setup. Rebuild after changing them. The tests intercept Google requests.
 
 [Third-party notices](public/THIRD-PARTY-NOTICES.txt)

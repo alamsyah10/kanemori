@@ -9,8 +9,6 @@ import type { SettingsAction } from './Settings'
 type BackupProps = {
   local: Local
   apply: (book: Book) => Promise<void>
-  password: string
-  setPassword: (password: string) => void
   incoming?: Book
   setIncoming: (book?: Book) => void
   busy: boolean
@@ -21,14 +19,13 @@ type BackupProps = {
 export function BackupSettings({
   local,
   apply,
-  password,
-  setPassword,
   incoming,
   setIncoming,
   busy,
   runAction,
   connected,
 }: BackupProps) {
+  const [password, setPassword] = useState('')
   const [last, setLast] = useState(localStorage.getItem('kanemori.backup.' + local.mode))
   async function backup() {
     const data = password ? await lock(local.book, password) : local.book
